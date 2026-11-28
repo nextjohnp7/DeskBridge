@@ -3,10 +3,137 @@
 Universal interface for controlling desktop applications through AI agents.
 
 ## Structure
-- `core/` — wrapper loader and confirmation layer
+- `core/` — service layer, confirmation, activity log, chart, desktop control, loader, installer, MCP server
 - `wrappers/` — per-application wrappers (starting with Blender)
-- `tests/` — wrapper tests
-- `deskbridge.py` — main CLI entry point
+- `tests/` — wrapper and service tests
+- `deskbridge.py` — CLI transport layer (thin)
+- `mcp_server.py` — MCP transport entry point (thin)
+- `hub/` — Flask web registry (HTTP transport)
+
+## Architecture
+
+DeskBridge separates concerns into three layers so each can be extended
+independently. Community contributors should only need to touch the
+**wrapper layer** — no changes to core are required to add a new app.
+
+### 1. Service layer (`core/service.py`)
+
+The single source of truth for all business logic:
+
+| Responsibility | Functions |
+|----------------|-----------|
+| Wrapper execution | `execute_wrapper_action()`, `install_wrapper_app()`, `list_wrappers()` |
+| Desktop control | `desktop_capture()`, `desktop_click()`, `desktop_type()`, `desktop_key()`, `desktop_scroll()`, `desktop_drag()`, `desktop_list_apps()`, `desktop_list_windows()`, `desktop_focus_app()`, `desktop_list_backends()` |
+| Activity log | `activity_read_logs()`, `activity_clear_logs()`, `activity_get_stats()` |
+| Chart generation | `chart_generate()` |
+
+Every security check (allowlist, parameter validation, confirmation) happens
+here **before** execution. Nothing is sent to a remote server.
+
+### 2. CLI layer (`deskbridge.py`)
+
+Thin transport layer. Only parses command-line arguments and calls
+`core.service` functions. No business logic lives here.
+
+```bash
+python deskbridge.py blender render --file scene.blend --output out.png --confirm
+python deskbridge.py desktop click --coordinate 100 200 --confirm
+python deskbridge.py log
+python deskbridge.py chart
+```
+
+### 3. Transport layers
+
+| Transport | Entry point | Protocol |
+|-----------|-------------|----------|
+| CLI | `deskbridge.py` | Command-line arguments |
+| MCP | `mcp_server.py` (or `core/mcp_server.py`) | stdio (Model Context Protocol) |
+| HTTP/Web | `hub/app.py` | REST (Flask) |
+
+All transports call into `core.service`. Adding a new transport (e.g. a GUI,
+a gRPC server, a WebSocket server) only requires writing a new thin layer
+that calls `core.service` — no changes to existing code.
+
+## Wrapper contract (for community contributors)
+
+To add a new desktop application, create a directory under `wrappers/<app>/`
+with three files. No changes to `core/` are required.
+
+### `wrappers/<app>/manifest.json`
+
+Declares the wrapper metadata and available actions:
+
+```json
+{
+  "name": "libreoffice",
+  "version": "0.1.0",
+  "target_app": "libreoffice",
+  "description": "Control LibreOffice via headless mode",
+  "actions": {
+    "convert": {
+      "description": "Convert a document to PDF",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input file path"},
+        "output": {"type": "string", "description": "Output file path"}
+      }
+    }
+  }
+}
+```
+
+Each action requires: `description` (string), `risk` (`low`/`medium`/`high`),
+and `args` (object describing parameters).
+
+### `wrappers/<app>/actions.py`
+
+Implements the actual application control logic. Each function returns
+`{"ok": bool, "message": str}` or `{"ok": False, "error": str}`.
+
+### `wrappers/<app>/cli.py`
+
+CLI entry point using argparse. Exposed as `deskbridge <app> <action> [args]`.
+
+Example:
+
+```python
+import argparse
+import sys
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="deskbridge libreoffice")
+    sub = parser.add_subparsers(dest="command")
+
+    convert = sub.add_parser("convert", help="Convert document to PDF")
+    convert.add_argument("--input", required=True)
+    convert.add_argument("--output", required=True)
+    convert.add_argument("--confirm", action="store_true")
+
+    args = parser.parse_args(argv)
+    if args.command == "convert":
+        from .actions import convert_document
+        result = convert_document(args.input, args.output)
+        if result["ok"]:
+            print(f"[OK] {result['message']}")
+        else:
+            print(f"[FAILED] {result['error']}")
+            sys.exit(1)
+    else:
+        parser.print_help()
+        sys.exit(1)
+```
+
+Install it with:
+
+```bash
+python deskbridge.py install libreoffice
+```
+
+Then use it:
+
+```bash
+python deskbridge.py libreoffice convert --input doc.docx --output doc.pdf --confirm
+```
 
 ## Usage (MVP)
 ```bash

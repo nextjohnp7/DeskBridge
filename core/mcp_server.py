@@ -1,8 +1,7 @@
 """MCP server for DeskBridge.
 
-Exposes DeskBridge capabilities (desktop control, wrapper execution,
-activity log, chart generation) as MCP tools so AI agents like Claude
-Desktop, Cursor, and other MCP-compatible agents can connect directly.
+Thin transport layer: handles MCP protocol (tool schemas, stdio transport)
+and dispatches all business logic to core.service.
 
 Run over stdio:
 
@@ -31,15 +30,25 @@ try:
 except ImportError:
     MCP_AVAILABLE = False
 
-from core.activity_log import read_logs
-from core.chart_generator import generate_chart
-from core.desktop_control import (
-    capture, click, type_text, press_keys, scroll, drag,
-    list_apps, list_windows, focus_app,
-    list_backends, active_backend,
+from core.service import (
+    activity_clear_logs,
+    activity_get_stats,
+    activity_read_logs,
+    chart_generate,
+    desktop_capture,
+    desktop_click,
+    desktop_drag,
+    desktop_focus_app,
+    desktop_key,
+    desktop_list_apps,
+    desktop_list_backends,
+    desktop_list_windows,
+    desktop_scroll,
+    desktop_type,
+    execute_wrapper_action,
+    install_wrapper_app,
+    list_wrappers,
 )
-from core.installer import install_wrapper
-from core.loader import load_wrapper
 
 SERVER_NAME = "deskbridge"
 
@@ -265,124 +274,90 @@ def build_server() -> Server:
 
 
 def _dispatch(name: str, arguments: dict[str, Any]) -> dict:
-    """Dispatch a tool call to the appropriate DeskBridge function."""
+    """Dispatch a tool call to the appropriate service function.
+
+    All business logic lives in core.service; this function only maps
+    MCP tool names to service calls.
+    """
     # --- Desktop control ---
     if name == "desktop_capture":
-        return capture(app=arguments.get("app"), mode=arguments.get("mode", "som"))
+        return desktop_capture(app=arguments.get("app"), mode=arguments.get("mode", "som"))
 
     if name == "desktop_click":
-        return click(
+        return desktop_click(
             element=arguments.get("element"),
             coordinate=arguments.get("coordinate"),
             app=arguments.get("app"),
             button=arguments.get("button", "left"),
+            confirm=arguments.get("confirm", False),
         )
 
     if name == "desktop_type":
-        return type_text(
+        return desktop_type(
             text=arguments["text"],
             app=arguments.get("app"),
+            confirm=arguments.get("confirm", False),
         )
 
     if name == "desktop_key":
-        return press_keys(
+        return desktop_key(
             keys=arguments["keys"],
             app=arguments.get("app"),
+            confirm=arguments.get("confirm", False),
         )
 
     if name == "desktop_scroll":
-        return scroll(
+        return desktop_scroll(
             direction=arguments["direction"],
             amount=arguments.get("amount", 3),
             app=arguments.get("app"),
         )
 
     if name == "desktop_drag":
-        return drag(
+        return desktop_drag(
             from_element=arguments.get("from_element"),
             from_coordinate=arguments.get("from_coordinate"),
             to_element=arguments.get("to_element"),
             to_coordinate=arguments.get("to_coordinate"),
             app=arguments.get("app"),
+            confirm=arguments.get("confirm", False),
         )
 
     if name == "desktop_list_apps":
-        return list_apps()
+        return desktop_list_apps()
 
     if name == "desktop_list_windows":
-        return list_windows()
+        return desktop_list_windows()
 
     if name == "desktop_focus_app":
-        return focus_app(
+        return desktop_focus_app(
             app=arguments["app"],
             raise_window=arguments.get("raise_window", False),
         )
 
     if name == "desktop_list_backends":
-        return {
-            "ok": True,
-            "backends": list_backends(),
-            "active": active_backend(),
-        }
+        return desktop_list_backends()
 
     # --- Wrapper management ---
     if name == "wrapper_call":
         app = arguments["app"]
         action = arguments["action"]
         args = arguments.get("args", {})
-        try:
-            manifest, cli_module = load_wrapper(app)
-        except Exception as exc:
-            return {"ok": False, "error": f"Unable to load wrapper '{app}': {exc}"}
-
-        # Build CLI args from the args dict
-        cli_args = [action]
-        for key, value in args.items():
-            if isinstance(value, bool):
-                if value:
-                    cli_args.append(f"--{key}")
-            else:
-                cli_args.append(f"--{key}")
-                cli_args.append(str(value))
-
-        try:
-            cli_module.main(cli_args)
-            return {"ok": True, "message": f"Wrapper '{app}' action '{action}' completed"}
-        except SystemExit as exc:
-            if exc.code == 0:
-                return {"ok": True, "message": f"Wrapper '{app}' action '{action}' completed"}
-            return {"ok": False, "error": f"Wrapper '{app}' action '{action}' failed with exit code {exc.code}"}
+        confirm = arguments.get("confirm", False)
+        return execute_wrapper_action(app, action, args, confirm=confirm)
 
     if name == "wrapper_install":
-        return install_wrapper(arguments["app_name"])
+        return install_wrapper_app(arguments["app_name"])
 
     if name == "wrapper_list":
-        import os
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        wrappers_dir = os.path.join(base_dir, "wrappers")
-        wrappers = []
-        if os.path.isdir(wrappers_dir):
-            for name in sorted(os.listdir(wrappers_dir)):
-                manifest_path = os.path.join(wrappers_dir, name, "manifest.json")
-                if os.path.isfile(manifest_path):
-                    try:
-                        with open(manifest_path, "r", encoding="utf-8") as f:
-                            manifest = json.load(f)
-                        wrappers.append(manifest)
-                    except (json.JSONDecodeError, OSError):
-                        continue
-        return {"ok": True, "wrappers": wrappers, "count": len(wrappers)}
+        return list_wrappers()
 
     # --- Activity log ---
     if name == "activity_log_read":
-        limit = arguments.get("limit")
-        logs = read_logs(limit)
-        return {"ok": True, "logs": logs, "count": len(logs)}
+        return activity_read_logs(arguments.get("limit"))
 
     if name == "activity_chart_generate":
-        output_path = arguments.get("output_path")
-        path = generate_chart(output_path)
-        return {"ok": True, "message": f"Chart generated: {path}", "path": path}
+        return chart_generate(arguments.get("output_path"))
 
     return {"ok": False, "error": f"Unknown tool: {name}"}
 

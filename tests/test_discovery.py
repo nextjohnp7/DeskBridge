@@ -401,6 +401,63 @@ def test_activity_log_read_limit():
     print("Activity log read limit works")
 
 
+# --- Service layer tests ---
+
+def test_service_list_wrappers():
+    """Service layer can list installed wrappers."""
+    from core.service import list_wrappers
+
+    result = list_wrappers()
+    assert result["ok"] is True
+    assert result["count"] >= 1
+    names = {w.get("name") for w in result["wrappers"]}
+    assert "blender" in names
+    print(f"Service layer lists {result['count']} wrappers")
+
+
+def test_service_execute_unknown_app_rejected():
+    """Service layer rejects unknown app."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("nonexistent_app", "some_action")
+    assert result["ok"] is False
+    assert "not installed or not allowed" in result.get("error", "")
+    print("Service layer rejects unknown app")
+
+
+def test_service_desktop_capture_no_backend():
+    """Service layer desktop capture returns error without backend."""
+    from core.service import desktop_capture
+
+    result = desktop_capture()
+    assert result["ok"] is False
+    assert "No desktop backend is available" in result.get("message", "")
+    print("Service layer desktop capture reports no backend")
+
+
+def test_service_activity_read_logs():
+    """Service layer activity read logs works."""
+    from core.activity_log import clear_logs, record_action
+    from core.service import activity_read_logs
+
+    clear_logs()
+    record_action("testapp", "testaction", {}, "success", "")
+    result = activity_read_logs()
+    assert result["ok"] is True
+    assert result["count"] == 1
+    print("Service layer activity read logs works")
+
+
+def test_service_chart_generate():
+    """Service layer chart generate works."""
+    from core.service import chart_generate
+
+    result = chart_generate()
+    assert result["ok"] is True
+    assert "path" in result
+    print("Service layer chart generate works")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -426,4 +483,9 @@ if __name__ == "__main__":
     test_activity_log_get_stats()
     test_activity_log_clear_removes_all()
     test_activity_log_read_limit()
+    test_service_list_wrappers()
+    test_service_execute_unknown_app_rejected()
+    test_service_desktop_capture_no_backend()
+    test_service_activity_read_logs()
+    test_service_chart_generate()
     print("\nAll checks passed.")
