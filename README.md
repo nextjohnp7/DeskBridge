@@ -380,6 +380,267 @@ clear_logs()
 All security checks (allowlist, parameter validation, confirmation) happen
 **locally before** any desktop action or wrapper code is executed. Nothing is
 sent to a remote server.
+
+## Quick Start Guide
+
+### Step 1: Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Core wrappers use Python standard library only. `Flask` and `waitress` are
+only needed for the CLI-Hub web registry. `mcp` is needed for the MCP server.
+`pyautogui` is optional — only needed if you want desktop control outside the
+Hermes agent.
+
+### Step 2: Verify the installation
+
+```bash
+python deskbridge.py wrappers
+```
+
+Expected output:
+
+```text
+  - blender v0.1.0 (blender)
+  - gimp v0.1.0 (gimp)
+  - inkscape v0.1.0 (inkscape)
+  - obsidian v0.1.0 (obsidian)
+  - zotero v0.1.0 (zotero)
+```
+
+### Step 3: Try a low-risk action (no confirmation needed)
+
+```bash
+python deskbridge.py desktop list-apps
+```
+
+Expected output (if a desktop backend is available):
+
+```text
+Active window: Code
+  - Code
+```
+
+If no backend is available:
+
+```text
+No desktop backend is available
+Install Hermes Agent (for the computer_use backend) or install pyautogui
+(for the PyAutoGUI backend), or register a custom DesktopBackend subclass.
+```
+
+### Step 4: Try a wrapper action (Blender render)
+
+Blender wrapper declares a `render` action (medium risk). It requires
+`--file` and `--output` arguments.
+
+```bash
+python deskbridge.py blender render --file scene.blend --output out.png --confirm
+```
+
+Expected output (if Blender binary is not installed — expected on most
+systems):
+
+```text
+Wrapper: Blender v0.1.0 (blender)
+[FAILED] Blender binary not found. Install Blender and add it to PATH.
+```
+
+If Blender **is** installed and the render succeeds:
+
+```text
+Wrapper: Blender v0.1.0 (blender)
+[OK] Wrapper 'blender' action 'render' completed
+[LOG] Action recorded: blender render
+```
+
+### Step 5: Try GIMP export
+
+```bash
+python deskbridge.py gimp export --input photo.xcf --output photo.png --confirm
+```
+
+Expected output (if GIMP binary is not installed):
+
+```text
+Wrapper: GIMP v0.1.0 (gimp)
+[FAILED] GIMP binary not found. Install GIMP and add it to PATH.
+```
+
+### Step 6: View activity log
+
+```bash
+python deskbridge.py log
+```
+
+Expected output:
+
+```text
+[FAILED] 2026-11-26T10:30:00.123456 blender render Blender binary not found. Install Blender and add it to PATH.
+[FAILED] 2026-11-26T10:31:00.456789 gimp export GIMP binary not found. Install GIMP and add it to PATH.
+```
+
+### Step 7: Generate activity chart
+
+```bash
+python deskbridge.py chart
+```
+
+Expected output:
+
+```text
+[OK] Chart generated: reports/activity_chart.svg
+```
+
+Open `reports/activity_chart.svg` in any browser to view the SVG bar chart.
+
+## End-to-End Examples
+
+### Example 1: Blender 3D render (medium risk)
+
+**Prerequisites:** Blender installed and in PATH.
+
+```bash
+# Step 1: Install Blender wrapper (if not already installed)
+python deskbridge.py install blender
+
+# Step 2: Edit wrappers/blender/actions.py to implement real render logic
+# (see wrappers/blender/actions.py for the current stub implementation)
+
+# Step 3: Run render with confirmation
+python deskbridge.py blender render --file project.blend --output render.png --confirm
+```
+
+**Expected output (success):**
+
+```text
+Wrapper: Blender v0.1.0 (blender)
+[OK] Rendered project.blend to render.png
+[LOG] Action recorded: blender render
+```
+
+**Expected output (user cancels):**
+
+```text
+Wrapper: Blender v0.1.0 (blender)
+[DESKBRIDGE] Confirm action [medium]
+Action: render on blender
+Target app: blender
+Proceed? (y/n): n
+Cancelled by user.
+```
+
+### Example 2: GIMP image export (medium risk)
+
+**Prerequisites:** GIMP installed and in PATH.
+
+```bash
+python deskbridge.py gimp export --input design.xcf --output design.png --confirm
+```
+
+**Expected output (success):**
+
+```text
+Wrapper: GIMP v0.1.0 (gimp)
+[OK] Exported design.xcf to design.png
+[LOG] Action recorded: gimp export
+```
+
+### Example 3: Desktop control with PyAutoGUI (no Hermes needed)
+
+**Prerequisites:** `pip install pyautogui`
+
+```bash
+# Capture screenshot
+python deskbridge.py desktop capture --confirm
+
+# Click at coordinate (requires confirmation)
+python deskbridge.py desktop click --coordinate 500 300 --confirm
+
+# Type text (requires confirmation)
+python deskbridge.py desktop type "Hello, DeskBridge!" --confirm
+
+# Press hotkey (requires confirmation)
+python deskbridge.py desktop key ctrl+s --confirm
+
+# List active apps (low risk, no confirmation)
+python deskbridge.py desktop list-apps
+```
+
+**Expected output (capture):**
+
+```text
+Captured screenshot: /tmp/xxx.png
+Screenshot saved: /tmp/xxx.png
+```
+
+## Troubleshooting
+
+| Problem | Possible cause | Solution |
+|---------|---------------|----------|
+| `No desktop backend is available` | No Hermes agent and no PyAutoGUI | Install `pyautogui` or run inside Hermes Agent |
+| `Application 'X' is not installed or not allowed` | Wrapper not installed | Run `python deskbridge.py install X` |
+| `Action 'X' is not declared for application 'Y'` | Action not in manifest | Check `wrappers/Y/manifest.json` for available actions |
+| `X binary not found` | Desktop app not installed | Install the desktop application and add it to PATH |
+| `Cannot confirm in non-interactive session` | Running in CI/MCP without `--confirm` | Add `--confirm` flag or run in interactive terminal |
+| `EOFError when reading input` | stdin not a TTY | Use `--confirm` flag or run interactively |
+| `ModuleNotFoundError: No module named 'mcp'` | MCP package not installed | `pip install mcp` |
+| `ModuleNotFoundError: No module named 'flask'` | Flask not installed | `pip install -r requirements.txt` |
+| `ModuleNotFoundError: No module named 'waitress'` | waitress not installed | `pip install -r requirements.txt` |
+| MCP server won't start | `mcp` package missing | `pip install mcp` |
+| `Permission denied` on log file | File permissions | Check `logs/` directory permissions |
+| Chart SVG is empty | No activity recorded yet | Run some actions first, then `python deskbridge.py chart` |
+
+### Debug tips
+
+**Check which backends are available:**
+
+```bash
+python -c "from core.desktop_control import DesktopController; c = DesktopController(); print(c.list_backends())"
+```
+
+**Check activity log stats:**
+
+```bash
+python -c "from core.activity_log import get_log_stats; import json; print(json.dumps(get_log_stats(), indent=2))"
+```
+
+**Validate all wrappers load correctly:**
+
+```bash
+python -c "
+from core.service import list_wrappers
+result = list_wrappers()
+for w in result['wrappers']:
+    print(f\"{w['name']} v{w['version']}: {len(w.get('actions', {}))} actions\")
+"
+```
+
+## FAQ
+
+**Q: Do I need Hermes Agent to run DeskBridge?**
+A: No. The CLI, wrapper execution, activity log, chart generation, and CLI-Hub
+all work without Hermes Agent. Only desktop control requires either Hermes
+Agent (computer_use backend) or PyAutoGUI.
+
+**Q: Can I use DeskBridge with Claude Desktop?**
+A: Yes. Configure the MCP server (see "Configure in Claude Desktop" above) and
+Claude Desktop can call all 15 DeskBridge tools.
+
+**Q: Are my file paths logged?**
+A: File paths and other potentially sensitive values are automatically replaced
+with `"[REDACTED]"` in the activity log. The key name is preserved for audit.
+
+**Q: Can I add my own desktop backend?**
+A: Yes. Subclass `DesktopBackend` from `core.desktop_control` and register it
+with `register_backend()`. See "Pluggable desktop backends" above.
+
+**Q: How do I contribute a new wrapper?**
+A: Create `wrappers/<app>/` with `manifest.json`, `actions.py`, and `cli.py`.
+No changes to `core/` are required. See "Wrapper contract" above.
+
 - [x] Blender render wrapper
 - [x] Core loader + confirmation
 - [x] Activity log tracking
@@ -391,3 +652,7 @@ sent to a remote server.
 - [x] Install command (`deskbridge install <app>`)
 - [x] Web install via CLI-Hub (`POST /install/<app>`)
 - [x] Production CLI-Hub (waitress)
+- [x] Quick Start Guide
+- [x] End-to-end examples (Blender, GIMP, PyAutoGUI)
+- [x] Troubleshooting table
+- [x] FAQ
