@@ -641,6 +641,111 @@ with `register_backend()`. See "Pluggable desktop backends" above.
 A: Create `wrappers/<app>/` with `manifest.json`, `actions.py`, and `cli.py`.
 No changes to `core/` are required. See "Wrapper contract" above.
 
+## Distribution
+
+### Supported platforms
+
+| Platform | Status | Notes |
+|----------|--------|-------|
+| Windows 10/11 | Supported | Primary development platform |
+| Linux (Ubuntu 22.04+) | Supported | Tested in CI |
+| macOS 12+ | Supported | Not actively tested |
+
+### Minimum versions
+
+| Component | Minimum version | Notes |
+|-----------|----------------|-------|
+| Python | 3.11 | Required for type hints and `str \| None` syntax |
+| Flask | 3.0.0 | Only for CLI-Hub web registry |
+| waitress | 3.0.0 | Only for production CLI-Hub |
+| mcp | 1.0.0 | Only for MCP server |
+| pyautogui | Latest | Optional — for desktop control without Hermes |
+| Blender | 3.0+ | Optional — for Blender wrapper |
+| GIMP | 2.10+ | Optional — for GIMP wrapper |
+| Inkscape | 1.0+ | Optional — for Inkscape wrapper |
+
+### Installation
+
+#### From source
+
+```bash
+git clone https://github.com/nextjohnp7/DeskBridge.git
+cd DeskBridge
+pip install -r requirements.txt
+python deskbridge.py wrappers
+```
+
+#### With Docker
+
+```bash
+docker build -t deskbridge .
+docker run --rm deskbridge python deskbridge.py wrappers
+```
+
+#### Run CLI-Hub
+
+Development:
+```bash
+python hub/app.py
+# Open http://127.0.0.1:5000/
+```
+
+Production (waitress):
+```bash
+python hub/run_production.py
+```
+
+#### Run MCP server
+
+```bash
+pip install mcp
+python mcp_server.py
+```
+
+### Dependencies
+
+Core wrappers use Python standard library only. Additional dependencies:
+
+| Package | Purpose | Required for |
+|---------|---------|--------------|
+| Flask | Web framework | CLI-Hub |
+| waitress | Production WSGI server | CLI-Hub production |
+| mcp | Model Context Protocol | MCP server |
+| pyautogui | Desktop automation | Desktop control (without Hermes) |
+
+Install optional dependencies:
+
+```bash
+pip install flask waitress mcp pyautogui
+```
+
+### Desktop applications
+
+Desktop application binaries (Blender, GIMP, Inkscape, etc.) are **not**
+bundled and must be installed separately. Add them to your system PATH so
+DeskBridge can invoke them.
+
+```bash
+# Example: verify Blender is available
+blender --version
+```
+
+## Changelog
+
+### v0.2.0 (unreleased)
+- Service layer architecture (CLI, MCP, HTTP transports)
+- PyAutoGUI backend for desktop control without Hermes
+- MCP server with 15 tools for Claude Desktop, Cursor, etc.
+- Security: path traversal protection, command allowlist, rate limiting
+- Activity log sanitization, rotation, and retention
+- 38 tests covering security, service, and transport layers
+
+### v0.1.0
+- Initial release with Blender, GIMP, Inkscape wrappers
+- CLI-Hub web registry with install buttons
+- Activity log and chart generation
+- Desktop control via Hermes computer_use
+
 - [x] Blender render wrapper
 - [x] Core loader + confirmation
 - [x] Activity log tracking
@@ -656,3 +761,7 @@ No changes to `core/` are required. See "Wrapper contract" above.
 - [x] End-to-end examples (Blender, GIMP, PyAutoGUI)
 - [x] Troubleshooting table
 - [x] FAQ
+- [x] Security: path traversal, command allowlist, rate limiting
+- [x] Testing: 38 tests covering all layers
+- [x] Distribution: Dockerfile, platform support, minimum versions
+- [x] Contribution: CONTRIBUTING.md, wrapper template

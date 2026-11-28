@@ -458,6 +458,105 @@ def test_service_chart_generate():
     print("Service layer chart generate works")
 
 
+# --- Security tests ---
+
+def test_security_path_traversal_blocked():
+    """Path traversal attempts are blocked."""
+    from core.security import validate_path_safe
+
+    try:
+        validate_path_safe("../../../etc/passwd")
+        assert False, "Expected ValueError for path traversal"
+    except ValueError:
+        pass
+
+    try:
+        validate_path_safe("..\\..\\..\\windows\\system32")
+        assert False, "Expected ValueError for Windows path traversal"
+    except ValueError:
+        pass
+
+    result = validate_path_safe("safe/relative/path.txt")
+    assert result == "safe/relative/path.txt"
+    print("Path traversal blocked")
+
+
+def test_security_command_blocked():
+    """Blocked commands are rejected."""
+    from core.security import validate_command_allowed
+
+    try:
+        validate_command_allowed("rm")
+        assert False, "Expected ValueError for blocked command"
+    except ValueError:
+        pass
+
+    try:
+        validate_command_allowed("powershell")
+        assert False, "Expected ValueError for blocked command"
+    except ValueError:
+        pass
+
+    result = validate_command_allowed("blender")
+    assert result == "blender"
+    print("Blocked commands rejected")
+
+
+def test_security_command_not_in_allowlist():
+    """Commands not in allowlist are rejected."""
+    from core.security import validate_command_allowed
+
+    try:
+        validate_command_allowed("unknown_tool")
+        assert False, "Expected ValueError for unknown command"
+    except ValueError:
+        pass
+    print("Commands not in allowlist rejected")
+
+
+def test_security_coordinate_bounds():
+    """Coordinates outside bounds are rejected."""
+    from core.security import validate_coordinate_bounds
+
+    try:
+        validate_coordinate_bounds(-1, 100)
+        assert False, "Expected ValueError for negative X"
+    except ValueError:
+        pass
+
+    try:
+        validate_coordinate_bounds(100, -1)
+        assert False, "Expected ValueError for negative Y"
+    except ValueError:
+        pass
+
+    result = validate_coordinate_bounds(500, 300)
+    assert result == (500, 300)
+    print("Coordinate bounds validated")
+
+
+def test_security_rate_limit():
+    """Rate limiting blocks excessive calls."""
+    from core.security import check_rate_limit, reset_rate_limits
+
+    reset_rate_limits()
+    for i in range(5):
+        assert check_rate_limit("testapp", "testaction", max_calls=5, window=60) is True
+    assert check_rate_limit("testapp", "testaction", max_calls=5, window=60) is False
+    print("Rate limiting works")
+
+
+def test_service_wrapper_path_validation():
+    """Service layer validates file paths in wrapper args."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("template", "example_action",
+                                     {"input": "../../../etc/passwd", "output": "out.txt"})
+    assert result["ok"] is False
+    assert "traversal" in result.get("error", "").lower() or "forbidden" in result.get("error", "").lower()
+    print("Service layer validates file paths")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -488,4 +587,10 @@ if __name__ == "__main__":
     test_service_desktop_capture_no_backend()
     test_service_activity_read_logs()
     test_service_chart_generate()
+    test_security_path_traversal_blocked()
+    test_security_command_blocked()
+    test_security_command_not_in_allowlist()
+    test_security_coordinate_bounds()
+    test_security_rate_limit()
+    test_service_wrapper_path_validation()
     print("\nAll checks passed.")

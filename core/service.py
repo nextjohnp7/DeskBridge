@@ -50,6 +50,11 @@ from core.desktop_control import (
 )
 from core.installer import install_wrapper
 from core.loader import load_wrapper
+from core.security import (
+    validate_command_allowed,
+    validate_coordinate_bounds,
+    validate_path_safe,
+)
 
 
 class ServiceError(Exception):
@@ -147,6 +152,11 @@ def execute_wrapper_action(
                 validated_args[key] = validate_parameter(key, value, int, min_value=0, max_value=9999)
             except ConfirmationError as exc:
                 return {"ok": False, "error": str(exc)}
+        elif key in ("file", "path", "input", "output", "source", "destination"):
+            try:
+                validated_args[key] = validate_path_safe(str(value))
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
         else:
             validated_args[key] = value
 
@@ -243,6 +253,11 @@ def desktop_click(
         coordinate = validate_coordinates(coordinate) if coordinate else None
     except ConfirmationError as exc:
         return {"ok": False, "error": str(exc)}
+    if coordinate:
+        try:
+            coordinate = list(validate_coordinate_bounds(coordinate[0], coordinate[1]))
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
     try:
         element = validate_parameter("element", element, int, min_value=1) if element else None
     except ConfirmationError as exc:
@@ -357,7 +372,16 @@ def desktop_drag(
         to_coordinate = validate_coordinates(to_coordinate) if to_coordinate else None
     except ConfirmationError as exc:
         return {"ok": False, "error": str(exc)}
-
+    if from_coordinate:
+        try:
+            from_coordinate = list(validate_coordinate_bounds(from_coordinate[0], from_coordinate[1]))
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+    if to_coordinate:
+        try:
+            to_coordinate = list(validate_coordinate_bounds(to_coordinate[0], to_coordinate[1]))
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
     target = f"{app or 'frontmost'}"
     if not confirm:
         try:

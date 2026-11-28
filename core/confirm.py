@@ -48,8 +48,11 @@ DESKTOP_RISK_LEVELS = {
 }
 
 # Applications explicitly blocked from execution (security deny-list).
-# Add dangerous system processes here if needed.
-BLOCKED_APPS: set[str] = set()
+# Add dangerous system processes here.
+BLOCKED_APPS: set[str] = {
+    "regedit", "reg", "taskmgr", "taskkill", "powershell", "cmd",
+    "wmic", "diskpart", "fdisk", "mkfs", "shutdown", "reboot", "halt",
+}
 
 
 def is_interactive() -> bool:

@@ -1,0 +1,16 @@
+{
+  "name": "template",
+  "version": "0.1.0",
+  "target_app": "template",
+  "description": "Template wrapper for creating new desktop application integrations",
+  "actions": {
+    "example_action": {
+      "description": "Perform an example action in the target application",
+      "risk": "low",
+      "args": {
+        "input": {"type": "string", "description": "Input file path"},
+        "output": {"type": "string", "description": "Output file path"}
+      }
+    }
+  }
+}
