@@ -1,0 +1,34 @@
+{
+  "name": "ffmpeg",
+  "version": "0.1.0",
+  "target_app": "ffmpeg",
+  "description": "Convert, compress, and manipulate video and audio files via FFmpeg CLI",
+  "actions": {
+    "convert": {
+      "description": "Convert a media file to a different format",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input media file path"},
+        "output": {"type": "string", "description": "Output media file path"},
+        "preset": {"type": "string", "description": "FFmpeg preset (e.g. fast, medium, slow)"}
+      }
+    },
+    "compress": {
+      "description": "Compress a video file by reducing bitrate",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input video file path"},
+        "output": {"type": "string", "description": "Output video file path"},
+        "bitrate": {"type": "string", "description": "Target bitrate (e.g. 1M, 2M)"}
+      }
+    },
+    "extract_audio": {
+      "description": "Extract audio track from a video file",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input video file path"},
+        "output": {"type": "string", "description": "Output audio file path"}
+      }
+    }
+  }
+}

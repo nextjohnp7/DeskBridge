@@ -765,3 +765,4 @@ blender --version
 - [x] Testing: 38 tests covering all layers
 - [x] Distribution: Dockerfile, platform support, minimum versions
 - [x] Contribution: CONTRIBUTING.md, wrapper template
+- [x] Batch 1 CLI wrappers: FFmpeg, ImageMagick, Pandoc, LibreOffice, jq, ripgrep, fd, yq, ExifTool, Graphviz

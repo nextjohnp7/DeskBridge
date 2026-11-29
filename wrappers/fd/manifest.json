@@ -1,0 +1,17 @@
+{
+  "name": "fd",
+  "version": "0.1.0",
+  "target_app": "fd",
+  "description": "Find files and directories by name pattern via fd CLI",
+  "actions": {
+    "find": {
+      "description": "Find files or directories matching a name pattern",
+      "risk": "low",
+      "args": {
+        "pattern": {"type": "string", "description": "File name pattern (regex)"},
+        "path": {"type": "string", "description": "Directory path to search"},
+        "type": {"type": "string", "description": "Entry type: f (file), d (directory), or l (symlink)"}
+      }
+    }
+  }
+}

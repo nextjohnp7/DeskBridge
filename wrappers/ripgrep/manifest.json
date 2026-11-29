@@ -1,0 +1,17 @@
+{
+  "name": "ripgrep",
+  "version": "0.1.0",
+  "target_app": "rg",
+  "description": "Search text patterns across files at high speed via ripgrep CLI",
+  "actions": {
+    "search": {
+      "description": "Search for a pattern in files or directories",
+      "risk": "low",
+      "args": {
+        "pattern": {"type": "string", "description": "Search pattern (regex or literal text)"},
+        "path": {"type": "string", "description": "Directory or file path to search"},
+        "case_sensitive": {"type": "boolean", "description": "Enable case-sensitive search"}
+      }
+    }
+  }
+}

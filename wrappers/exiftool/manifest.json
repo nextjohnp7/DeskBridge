@@ -1,0 +1,16 @@
+{
+  "name": "exiftool",
+  "version": "0.1.0",
+  "target_app": "exiftool",
+  "description": "Read metadata from images and videos via ExifTool CLI",
+  "actions": {
+    "read": {
+      "description": "Read metadata tags from an image or video file",
+      "risk": "low",
+      "args": {
+        "input": {"type": "string", "description": "Input media file path"},
+        "tag": {"type": "string", "description": "Specific tag to read (optional, reads all if omitted)"}
+      }
+    }
+  }
+}

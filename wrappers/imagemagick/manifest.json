@@ -1,0 +1,34 @@
+{
+  "name": "imagemagick",
+  "version": "0.1.0",
+  "target_app": "imagemagick",
+  "description": "Manipulate images via ImageMagick CLI (resize, crop, convert, watermark)",
+  "actions": {
+    "convert": {
+      "description": "Convert an image to a different format",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input image file path"},
+        "output": {"type": "string", "description": "Output image file path"}
+      }
+    },
+    "resize": {
+      "description": "Resize an image to specified dimensions",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input image file path"},
+        "output": {"type": "string", "description": "Output image file path"},
+        "geometry": {"type": "string", "description": "Resize geometry (e.g. 800x600, 50%)"}
+      }
+    },
+    "crop": {
+      "description": "Crop an image to specified dimensions",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input image file path"},
+        "output": {"type": "string", "description": "Output image file path"},
+        "geometry": {"type": "string", "description": "Crop geometry (e.g. 400x300+10+10)"}
+      }
+    }
+  }
+}

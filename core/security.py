@@ -115,6 +115,14 @@ BLOCKED_COMMANDS: set[str] = {
 ALLOWED_COMMANDS: set[str] = {
     "blender", "gimp", "inkscape", "libreoffice", "ffmpeg", "obs",
     "python", "pip",
+    "magick", "convert",
+    "pandoc",
+    "jq",
+    "rg",
+    "fd",
+    "yq",
+    "exiftool",
+    "dot",
 }
 
 

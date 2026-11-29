@@ -1,0 +1,24 @@
+{
+  "name": "jq",
+  "version": "0.1.0",
+  "target_app": "jq",
+  "description": "Filter, transform, and validate JSON data via jq CLI",
+  "actions": {
+    "filter": {
+      "description": "Filter JSON data using a jq expression",
+      "risk": "low",
+      "args": {
+        "input": {"type": "string", "description": "Input JSON file path"},
+        "expression": {"type": "string", "description": "jq filter expression (e.g. .name, .items[])"},
+        "output": {"type": "string", "description": "Output file path (optional, prints to stdout if omitted)"}
+      }
+    },
+    "validate": {
+      "description": "Validate that a file contains valid JSON",
+      "risk": "low",
+      "args": {
+        "input": {"type": "string", "description": "Input JSON file path to validate"}
+      }
+    }
+  }
+}

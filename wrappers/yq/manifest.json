@@ -1,0 +1,16 @@
+{
+  "name": "yq",
+  "version": "0.1.0",
+  "target_app": "yq",
+  "description": "Process and modify YAML/XML configuration files via yq CLI",
+  "actions": {
+    "eval": {
+      "description": "Evaluate a yq expression against a YAML file",
+      "risk": "low",
+      "args": {
+        "input": {"type": "string", "description": "Input YAML file path"},
+        "expression": {"type": "string", "description": "yq expression (e.g. .server.port)"}
+      }
+    }
+  }
+}
