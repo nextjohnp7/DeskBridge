@@ -1,0 +1,24 @@
+{
+  "name": "vlc",
+  "version": "0.1.0",
+  "target_app": "vlc",
+  "description": "Control media playback, take video snapshots, and stream via VLC CLI",
+  "actions": {
+    "snapshot": {
+      "description": "Take a snapshot from a video file at a specific timestamp",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input video file path"},
+        "output": {"type": "string", "description": "Output snapshot image file path"},
+        "timestamp": {"type": "string", "description": "Timestamp in seconds (e.g. 30, 1:30)"}
+      }
+    },
+    "play": {
+      "description": "Play a media file (VLC will open and play)",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input media file path"}
+      }
+    }
+  }
+}

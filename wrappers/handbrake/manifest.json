@@ -1,0 +1,17 @@
+{
+  "name": "handbrake",
+  "version": "0.1.0",
+  "target_app": "handbrake",
+  "description": "Transcode and compress video files using HandBrakeCLI",
+  "actions": {
+    "transcode": {
+      "description": "Transcode a video file using a HandBrake preset",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input video file path"},
+        "output": {"type": "string", "description": "Output video file path"},
+        "preset": {"type": "string", "description": "HandBrake preset (e.g. Fast 1080p30, HQ 1080p30)"}
+      }
+    }
+  }
+}

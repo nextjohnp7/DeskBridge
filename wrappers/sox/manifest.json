@@ -1,0 +1,25 @@
+{
+  "name": "sox",
+  "version": "0.1.0",
+  "target_app": "sox",
+  "description": "Process audio files via SoX (Sound eXchange) CLI: merge, resample, effects",
+  "actions": {
+    "merge": {
+      "description": "Merge multiple audio tracks into one file",
+      "risk": "medium",
+      "args": {
+        "inputs": {"type": "string", "description": "Comma-separated list of input audio file paths"},
+        "output": {"type": "string", "description": "Output audio file path"}
+      }
+    },
+    "resample": {
+      "description": "Change the sample rate of an audio file",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input audio file path"},
+        "output": {"type": "string", "description": "Output audio file path"},
+        "rate": {"type": "string", "description": "Target sample rate (e.g. 44100, 48000)"}
+      }
+    }
+  }
+}

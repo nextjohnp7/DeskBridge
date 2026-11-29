@@ -1,0 +1,26 @@
+{
+  "name": "yt-dlp",
+  "version": "0.1.0",
+  "target_app": "yt-dlp",
+  "description": "Download video, audio, or subtitles from web platforms via yt-dlp CLI",
+  "actions": {
+    "download": {
+      "description": "Download video or audio from a URL",
+      "risk": "medium",
+      "args": {
+        "url": {"type": "string", "description": "URL of the video or audio to download"},
+        "output": {"type": "string", "description": "Output file path template"},
+        "format": {"type": "string", "description": "Format selector (e.g. best, worst, mp4)"}
+      }
+    },
+    "extract_audio": {
+      "description": "Download and extract audio only from a video URL",
+      "risk": "medium",
+      "args": {
+        "url": {"type": "string", "description": "URL of the video to extract audio from"},
+        "output": {"type": "string", "description": "Output audio file path template"},
+        "format": {"type": "string", "description": "Audio format (e.g. mp3, m4a, opus)"}
+      }
+    }
+  }
+}

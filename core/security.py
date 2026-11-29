@@ -123,6 +123,11 @@ ALLOWED_COMMANDS: set[str] = {
     "yq",
     "exiftool",
     "dot",
+    "HandBrakeCLI",
+    "yt-dlp",
+    "sox",
+    "musescore",
+    "vlc",
 }
 
 

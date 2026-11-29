@@ -1,0 +1,17 @@
+{
+  "name": "musescore",
+  "version": "0.1.0",
+  "target_app": "musescore",
+  "description": "Convert music scores (.mscz) to PDF, MIDI, or MP3 via MuseScore CLI",
+  "actions": {
+    "convert": {
+      "description": "Convert a MuseScore file to another format",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Input MuseScore file path (.mscz)"},
+        "output": {"type": "string", "description": "Output file path"},
+        "format": {"type": "string", "description": "Output format (pdf, midi, mp3)"}
+      }
+    }
+  }
+}
