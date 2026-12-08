@@ -1,0 +1,16 @@
+{
+  "name": "clamav",
+  "version": "0.1.0",
+  "target_app": "clamscan",
+  "description": "Scan files and directories for malware via ClamAV CLI",
+  "actions": {
+    "scan": {
+      "description": "Scan a file or directory for malware",
+      "risk": "medium",
+      "args": {
+        "path": {"type": "string", "description": "File or directory path to scan"},
+        "remove": {"type": "boolean", "description": "Remove infected files (dangerous)"}
+      }
+    }
+  }
+}

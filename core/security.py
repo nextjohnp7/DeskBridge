@@ -128,6 +128,11 @@ ALLOWED_COMMANDS: set[str] = {
     "sox",
     "musescore",
     "vlc",
+    "docker",
+    "git",
+    "terraform",
+    "gpg",
+    "clamscan",
 }
 
 

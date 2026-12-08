@@ -1,0 +1,33 @@
+{
+  "name": "docker",
+  "version": "0.1.0",
+  "target_app": "docker",
+  "description": "Manage Docker containers and images via Docker CLI",
+  "actions": {
+    "ps": {
+      "description": "List running Docker containers",
+      "risk": "low",
+      "args": {}
+    },
+    "images": {
+      "description": "List Docker images",
+      "risk": "low",
+      "args": {}
+    },
+    "stop": {
+      "description": "Stop a running Docker container",
+      "risk": "high",
+      "args": {
+        "container": {"type": "string", "description": "Container name or ID to stop"}
+      }
+    },
+    "rm": {
+      "description": "Remove a Docker container",
+      "risk": "high",
+      "args": {
+        "container": {"type": "string", "description": "Container name or ID to remove"},
+        "force": {"type": "boolean", "description": "Force removal if running"}
+      }
+    }
+  }
+}

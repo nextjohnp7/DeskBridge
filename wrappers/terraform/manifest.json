@@ -1,0 +1,38 @@
+{
+  "name": "terraform",
+  "version": "0.1.0",
+  "target_app": "terraform",
+  "description": "Infrastructure as code operations via Terraform CLI",
+  "actions": {
+    "init": {
+      "description": "Initialize a Terraform working directory",
+      "risk": "medium",
+      "args": {
+        "path": {"type": "string", "description": "Terraform project directory path"}
+      }
+    },
+    "plan": {
+      "description": "Generate and show an execution plan",
+      "risk": "medium",
+      "args": {
+        "path": {"type": "string", "description": "Terraform project directory path"}
+      }
+    },
+    "apply": {
+      "description": "Apply the execution plan to create or update infrastructure",
+      "risk": "high",
+      "args": {
+        "path": {"type": "string", "description": "Terraform project directory path"},
+        "auto_approve": {"type": "boolean", "description": "Skip interactive approval"}
+      }
+    },
+    "destroy": {
+      "description": "Destroy all managed infrastructure",
+      "risk": "high",
+      "args": {
+        "path": {"type": "string", "description": "Terraform project directory path"},
+        "auto_approve": {"type": "boolean", "description": "Skip interactive approval"}
+      }
+    }
+  }
+}

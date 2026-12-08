@@ -767,3 +767,4 @@ blender --version
 - [x] Contribution: CONTRIBUTING.md, wrapper template
 - [x] Batch 1 CLI wrappers: FFmpeg, ImageMagick, Pandoc, LibreOffice, jq, ripgrep, fd, yq, ExifTool, Graphviz
 - [x] Batch 2 CLI wrappers: HandBrakeCLI, yt-dlp, SoX, MuseScore, VLC CLI
+- [x] Batch 3 CLI wrappers: Docker, Git, Terraform, GnuPG, ClamAV

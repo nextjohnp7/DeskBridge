@@ -1,0 +1,30 @@
+{
+  "name": "gnupg",
+  "version": "0.1.0",
+  "target_app": "gpg",
+  "description": "Encrypt, decrypt, and sign files via GnuPG CLI",
+  "actions": {
+    "encrypt": {
+      "description": "Encrypt a file for a recipient",
+      "risk": "high",
+      "args": {
+        "input": {"type": "string", "description": "Input file path to encrypt"},
+        "recipient": {"type": "string", "description": "Recipient key ID or email"},
+        "output": {"type": "string", "description": "Output encrypted file path"}
+      }
+    },
+    "decrypt": {
+      "description": "Decrypt an encrypted file",
+      "risk": "high",
+      "args": {
+        "input": {"type": "string", "description": "Input encrypted file path"},
+        "output": {"type": "string", "description": "Output decrypted file path"}
+      }
+    },
+    "list-keys": {
+      "description": "List available public keys",
+      "risk": "low",
+      "args": {}
+    }
+  }
+}
