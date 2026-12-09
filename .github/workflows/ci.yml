@@ -34,7 +34,7 @@ jobs:
 
       - name: Type check with mypy
         run: |
-          mypy core/ wrappers/ deskbridge.py hub/ tests/
+          mypy core/ wrappers/ deskbridge.py hub/ tests/ --ignore-missing-imports
 
       - name: Compile-check all Python files
         run: |

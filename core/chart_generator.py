@@ -19,7 +19,7 @@ def ensure_report_dir():
         os.makedirs(REPORT_DIR, exist_ok=True)
 
 
-def generate_chart(output_path: str = None) -> str:
+def generate_chart(output_path: str | None = None) -> str:
     """Generate an SVG chart of activity log statistics.
 
     Parameters
