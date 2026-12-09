@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from typing import Any
 
 from core.activity_log import (
@@ -54,6 +55,7 @@ from core.security import (
     validate_command_allowed,
     validate_coordinate_bounds,
     validate_path_safe,
+    validate_timeout,
 )
 
 
@@ -184,19 +186,65 @@ def execute_wrapper_action(
         return {"ok": False, "error": f"Unable to load wrapper '{app_name}': {exc}"}
 
     cli_args = _build_cli_args(action_name, validated_args)
+    if confirm_flag:
+        cli_args.append("--confirm")
+
+    # Step 4: Execution — run wrapper CLI in an isolated subprocess with a
+    # timeout so a crashing/hanging wrapper cannot take down DeskBridge.
+    timeout = validate_timeout(None)
+    cmd = ["python", "-m", f"wrappers.{app_name}.cli"] + cli_args
 
     try:
-        cli_module.main(cli_args)
-        record_wrapper_action(app_name, action_name, validated_args, "success", "")
-        return {"ok": True, "message": f"Wrapper '{app_name}' action '{action_name}' completed"}
-    except SystemExit as exc:
-        if exc.code == 0:
-            record_wrapper_action(app_name, action_name, validated_args, "success", "")
-            return {"ok": True, "message": f"Wrapper '{app_name}' action '{action_name}' completed"}
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        )
+    except subprocess.TimeoutExpired as exc:
+        record_wrapper_action(
+            app_name, action_name, validated_args, "failed",
+            f"Wrapper exceeded time limit ({timeout}s)",
+        )
         return {
             "ok": False,
-            "error": f"Wrapper '{app_name}' action '{action_name}' failed with exit code {exc.code}",
+            "error": f"Wrapper '{app_name}' action '{action_name}' "
+            f"exceeded time limit ({timeout}s)",
         }
+    except FileNotFoundError:
+        record_wrapper_action(
+            app_name, action_name, validated_args, "failed",
+            "Wrapper CLI not found",
+        )
+        return {
+            "ok": False,
+            "error": f"Wrapper CLI not found for '{app_name}'",
+        }
+
+    stdout = proc.stdout or ""
+    stderr = proc.stderr or ""
+    detail = (stdout + "\n" + stderr).strip()
+
+    if proc.returncode == 0:
+        record_wrapper_action(
+            app_name, action_name, validated_args, "success", detail
+        )
+        msg = detail.splitlines()[0] if detail else (
+            f"Wrapper '{app_name}' action '{action_name}' completed"
+        )
+        return {"ok": True, "message": msg}
+
+    record_wrapper_action(
+        app_name, action_name, validated_args, "failed", detail
+    )
+    return {
+        "ok": False,
+        "error": detail or (
+            f"Wrapper '{app_name}' action '{action_name}' "
+            f"failed with exit code {proc.returncode}"
+        ),
+    }
 
 
 def record_wrapper_action(
