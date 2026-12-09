@@ -6,6 +6,7 @@ and provides CLI commands for using them.
 
 import json
 import os
+import secrets
 import sys
 import time
 from collections import defaultdict
@@ -25,6 +26,27 @@ WRAPPERS_DIR = os.path.join(BASE_DIR, "wrappers")
 _HUB_RATE_LIMIT_WINDOW = 60
 _HUB_RATE_LIMIT_MAX_CALLS = 10
 _hub_call_timestamps: dict[str, list[float]] = defaultdict(list)
+
+# API key for install endpoint. If DESKBRIDGE_HUB_API_KEY is set, the
+# X-API-Key header is required on POST /install/<app_name>. Unset = dev mode,
+# no auth required.
+_HUB_API_KEY = os.environ.get("DESKBRIDGE_HUB_API_KEY", "")
+
+
+def _require_api_key():
+    """Return a 401 response if API key is required but missing or wrong.
+
+    Returns None when authentication passes (or is not configured).
+    """
+    if not _HUB_API_KEY:
+        return None
+    provided = request.headers.get("X-API-Key", "")
+    if not secrets.compare_digest(provided, _HUB_API_KEY):
+        return (
+            jsonify({"ok": False, "error": "Invalid or missing API key"}),
+            401,
+        )
+    return None
 
 
 def _check_hub_rate_limit(client_ip: str) -> bool:
@@ -66,6 +88,9 @@ def index():
 @app.route("/install/<app_name>", methods=["POST"])
 def install(app_name: str):
     """Install a new wrapper scaffold via the web hub."""
+    auth = _require_api_key()
+    if auth is not None:
+        return auth
     client_ip = request.remote_addr or "unknown"
     if not _check_hub_rate_limit(client_ip):
         return (
