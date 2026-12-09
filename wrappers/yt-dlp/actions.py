@@ -6,9 +6,7 @@ via the yt-dlp command-line interface.
 
 from __future__ import annotations
 
-import os
 import subprocess
-from typing import Any
 
 from core.security import validate_path_safe
 

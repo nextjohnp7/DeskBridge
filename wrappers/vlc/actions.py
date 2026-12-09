@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import os
 import subprocess
-from typing import Any
 
 from core.security import validate_path_safe
 
@@ -38,10 +37,10 @@ def snapshot(input_file: str, output_file: str, timestamp: str = "30") -> dict:
                 "vlc",
                 input_file,
                 "--video-filter=scene",
-                f"--scene-format=png",
+                "--scene-format=png",
                 f"--start-time={timestamp}",
                 f"--stop-time={timestamp}",
-                f"--scene-replace",
+                "--scene-replace",
                 f"--snapshot-path={output_file}",
                 "--vlm-conf=none",
                 "--intf=dummy",

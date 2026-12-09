@@ -47,6 +47,12 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Komit:** `fix(security): F-010 declare placeholder action in inkscape, obsidian, zotero manifests`
 - **Status:** Sudah di-push ke origin/main.
 
+### F-011: Align wrapper CLI args with manifest across gimp and libreoffice
+- **Masalah:** gimp cli.py menggunakan `args.input`/`args.output` sementara manifest mendeklarasi `input_path`/`output_path`. libreoffice cli.py menggunakan `--output-dir` sementara manifest mendeklarasi `output_dir`. Service layer membangun cli_args dari field manifest, sehingga ketidakcocokan menyebabkan argumen salah atau gagal.
+- **Perbaikan:** Rename argument di cli.py untuk cocok dengan manifest. Tambah 3 tes untuk `validate_manifest` (tolak risk invalid, tolak field wajib yang hilang, terima manifest valid).
+- **Komit:** `fix(security): F-011 align wrapper CLI args with manifest across gimp and libreoffice`
+- **Status:** Sudah di-push ke origin/main.
+
 ## Uji Coba
 - `pytest tests/ -q`: **43 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`

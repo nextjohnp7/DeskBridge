@@ -6,10 +6,8 @@ via the jq command-line interface.
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
-from typing import Any
 
 from core.security import validate_path_safe
 
@@ -38,7 +36,7 @@ def filter_json(input_file: str, expression: str, output_file: str | None = None
     try:
         cmd = ["jq", expression, input_file]
         if output_file:
-            with open(output_file, "w", encoding="utf-8") as out:
+            with open(output_file, "w", encoding="utf-8"):
                 result = subprocess.run(
                     cmd,
                     capture_output=False,

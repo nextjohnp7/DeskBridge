@@ -22,7 +22,6 @@ from core.service import (
     desktop_focus_app,
     desktop_key,
     desktop_list_apps,
-    desktop_list_backends,
     desktop_list_windows,
     desktop_scroll,
     desktop_type,

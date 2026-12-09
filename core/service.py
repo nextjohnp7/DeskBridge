@@ -24,7 +24,6 @@ from core.activity_log import (
     clear_logs,
     get_log_stats,
     read_logs,
-    sanitize_for_log,
 )
 from core.chart_generator import generate_chart
 from core.confirm import (
@@ -52,7 +51,6 @@ from core.desktop_control import (
 from core.installer import install_wrapper
 from core.loader import load_wrapper
 from core.security import (
-    validate_command_allowed,
     validate_coordinate_bounds,
     validate_path_safe,
     validate_timeout,
@@ -208,7 +206,7 @@ def execute_wrapper_action(
             timeout=timeout,
             cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         )
-    except subprocess.TimeoutExpired as exc:
+    except subprocess.TimeoutExpired:
         record_wrapper_action(
             app_name, action_name, validated_args, "failed",
             f"Wrapper exceeded time limit ({timeout}s)",
@@ -352,7 +350,7 @@ def desktop_type(
         try:
             approved = confirm_action(
                 risk_level=DESKTOP_RISK_LEVELS.get("type", "medium"),
-                description=f"type text",
+                description="type text",
                 app=app or "desktop",
                 action="type",
             )

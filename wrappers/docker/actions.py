@@ -7,7 +7,6 @@ High-risk actions (stop, rm) require explicit confirmation.
 from __future__ import annotations
 
 import subprocess
-from typing import Any
 
 from core.security import validate_command_allowed
 

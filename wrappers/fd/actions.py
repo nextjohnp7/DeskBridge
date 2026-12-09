@@ -7,7 +7,6 @@ via the fd command-line interface.
 from __future__ import annotations
 
 import subprocess
-from typing import Any
 
 from core.security import validate_path_safe
 
@@ -41,7 +40,7 @@ def find(pattern: str, path: str, entry_type: str = "f") -> dict:
         )
         if result.returncode == 0:
             matches = result.stdout.strip()
-            match_count = len([l for l in matches.splitlines() if l]) if matches else 0
+            match_count = len([line for line in matches.splitlines() if line]) if matches else 0
             return {
                 "ok": True,
                 "message": f"Found {match_count} {entry_type}(s) matching '{pattern}' in {path}",

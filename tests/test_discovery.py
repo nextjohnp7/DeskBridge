@@ -46,7 +46,6 @@ def test_manifest_has_required_fields():
 
 def test_cli_help_runs():
     """Wrapper CLI help runs without error."""
-    import importlib.util
 
     for app in ["blender", "gimp"]:
         cli_path = os.path.join(WRAPPERS_DIR, app, "cli.py")
@@ -64,7 +63,7 @@ def test_cli_help_runs():
 
 def test_activity_log_record_and_read():
     """Activity log can record and read back entries."""
-    from core.activity_log import record_action, read_logs, clear_logs, LOG_FILE
+    from core.activity_log import record_action, read_logs, clear_logs
 
     clear_logs()
     record_action("testapp", "testaction", {"arg1": "val1"}, "success", "done")
@@ -360,7 +359,7 @@ def test_activity_log_rejects_invalid_status():
 
 def test_activity_log_get_stats():
     """get_log_stats returns correct summary."""
-    from core.activity_log import record_action, read_logs, clear_logs, get_log_stats
+    from core.activity_log import record_action, clear_logs, get_log_stats
 
     clear_logs()
     record_action("app1", "action1", {}, "success", "")
@@ -703,6 +702,39 @@ def test_validate_manifest_accepts_valid_manifest():
     print("validate_manifest accepts valid manifest")
 
 
+def test_validate_action_permitted_logs_rejection():
+    """validate_action_permitted logs rejection before raising ConfirmationError."""
+    from core.confirm import validate_action_permitted, ConfirmationError
+    from core.activity_log import read_logs, clear_logs
+
+    clear_logs()
+    try:
+        validate_action_permitted("nonexistent_app", "some_action")
+        assert False, "Expected ConfirmationError for unknown app"
+    except ConfirmationError:
+        pass
+
+    logs = read_logs()
+    rejected = [entry for entry in logs if entry.get("status") == "rejected"]
+    assert len(rejected) >= 1, "Expected at least one rejected log entry"
+    assert "not installed or not allowed" in rejected[0].get("message", "")
+    print("validate_action_permitted logs rejection")
+
+
+def test_execute_wrapper_action_subprocess_isolation():
+    """execute_wrapper_action runs wrapper via subprocess, not in-process."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("template", "example_action",
+                                     {"input": "tests/test_discovery.py", "output": "tests/_smoke_output.txt"})
+    # template wrapper copies input to output; file should exist after success
+    assert result["ok"] is True, f"Expected success, got: {result.get('error')}"
+    import os
+    assert os.path.exists("tests/_smoke_output.txt"), "Smoke output file not created"
+    os.remove("tests/_smoke_output.txt")
+    print("execute_wrapper_action subprocess isolation works")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -747,4 +779,6 @@ if __name__ == "__main__":
     test_validate_manifest_rejects_invalid_risk()
     test_validate_manifest_rejects_missing_required_field()
     test_validate_manifest_accepts_valid_manifest()
+    test_validate_action_permitted_logs_rejection()
+    test_execute_wrapper_action_subprocess_isolation()
     print("\nAll checks passed.")

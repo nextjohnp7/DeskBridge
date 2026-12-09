@@ -31,8 +31,6 @@ except ImportError:
     MCP_AVAILABLE = False
 
 from core.service import (
-    activity_clear_logs,
-    activity_get_stats,
     activity_read_logs,
     chart_generate,
     desktop_capture,
