@@ -403,7 +403,7 @@ Hermes agent.
 python deskbridge.py wrappers
 ```
 
-Expected output (24 terpasang):
+Expected output (26 terpasang):
 
 ```text
   - blender v0.1.0 (blender)
@@ -786,7 +786,7 @@ blender --version
 - [x] Troubleshooting table
 - [x] FAQ
 - [x] Security: path traversal, command allowlist, rate limiting
-- [x] Testing: 39 tests covering all layers
+- [x] Testing: 40 tests covering all layers
 - [x] Distribution: Dockerfile, platform support, minimum versions
 - [x] Contribution: CONTRIBUTING.md, wrapper template
 - [x] Batch 1 CLI wrappers: FFmpeg, ImageMagick, Pandoc, LibreOffice, jq, ripgrep, fd, yq, ExifTool, Graphviz
