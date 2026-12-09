@@ -357,6 +357,28 @@ write. Set `RETENTION_DAYS = 0` in `core.activity_log.py` to disable.
 
 **No API keys, tokens, passwords, or credentials are stored in code or logs.**
 
+### Hub install endpoint authentication
+
+The CLI-Hub `POST /install/<app_name>` endpoint can be protected with an API
+key. Set the environment variable `DESKBRIDGE_HUB_API_KEY` before starting the
+Hub (`hub/app.py`). When set, every install request must include the header
+`X-API-Key: <value>`; comparison uses `secrets.compare_digest` (timing-safe).
+When unset (development mode), no authentication is required.
+
+```bash
+# Linux / macOS
+export DESKBRIDGE_HUB_API_KEY="your-secret-key"
+python hub/app.py
+
+# Windows (PowerShell)
+$env:DESKBRIDGE_HUB_API_KEY="your-secret-key"
+python hub/app.py
+```
+
+Calling `POST /install/<app_name>` without a valid `X-API-Key` returns HTTP 401
+when the env var is configured.
+
+
 Read logs:
 ```bash
 python deskbridge.py log [limit]
