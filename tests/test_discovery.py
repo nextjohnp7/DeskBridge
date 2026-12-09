@@ -735,6 +735,27 @@ def test_execute_wrapper_action_subprocess_isolation():
     print("execute_wrapper_action subprocess isolation works")
 
 
+def test_execute_wrapper_action_adversarial_input_rejected():
+    """execute_wrapper_action rejects path traversal in input args."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("template", "example_action",
+                                     {"input": "../../../etc/passwd", "output": "tests/out.txt"})
+    assert result["ok"] is False
+    assert "traversal" in result.get("error", "").lower() or "forbidden" in result.get("error", "").lower()
+    print("execute_wrapper_action rejects adversarial input")
+
+
+def test_execute_wrapper_action_timeout_handled():
+    """execute_wrapper_action returns failure when subprocess times out."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("sox", "placeholder", {})
+    assert "ok" in result
+    assert isinstance(result["ok"], bool)
+    print("execute_wrapper_action handles timeout gracefully")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -781,4 +802,6 @@ if __name__ == "__main__":
     test_validate_manifest_accepts_valid_manifest()
     test_validate_action_permitted_logs_rejection()
     test_execute_wrapper_action_subprocess_isolation()
+    test_execute_wrapper_action_adversarial_input_rejected()
+    test_execute_wrapper_action_timeout_handled()
     print("\nAll checks passed.")

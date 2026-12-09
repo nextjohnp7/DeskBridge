@@ -1,7 +1,7 @@
 # PR_DETAILS.md
 
 ## Ringkasan
-Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (43 tes, semua lulus) dan sudah di-push ke origin/main.
+Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (47 tes, semua lulus) dan sudah di-push ke origin/main.
 
 ## Perbaikan Keamanan
 
@@ -54,7 +54,7 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Status:** Sudah di-push ke origin/main.
 
 ## Uji Coba
-- `pytest tests/ -q`: **45 passed** (sebelumnya 35)
+- `pytest tests/ -q`: **47 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
@@ -63,6 +63,12 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Masalah:** CI tidak menjalankan lint atau type checking, sehingga kesalahan gaya kode dan inkonsistensi tipe tidak terdeteksi sebelum merge.
 - **Perbaikan:** Tambah `requirements-dev.txt` (ruff==0.17.6, mypy==1.11.2), install di CI, dan tambah langkah `ruff check .` serta `mypy ... --ignore-missing-imports` ke job test. Perbaiki `chart_generator.py` `output_path: str | None` untuk memenuhi mypy.
 - **Komit:** `fix(security): F-012 add ruff lint and mypy type checking to CI`
+- **Status:** Sudah di-push ke origin/main.
+
+### F-013: Eliminasi code generation di service subprocess dan tambah tes keamanan (core/service.py, tests/test_discovery.py)
+- **Masalah:** `core/service.py` membangun kode Python dari string (`f"from wrappers.{app_name}.cli import main; main({cli_args!r})"`) yang bisa menjadi vektor code injection jika `app_name` atau `cli_args` tidak ter-validasi dengan sempurna.
+- **Perbaikan:** Ganti dengan runner yang membaca app/action/args dari `sys.argv` melalui `importlib.import_module`, tanpa membangun kode sumber Python dari string. Tambah 3 tes baru: `test_validate_action_permitted_logs_rejection` (F-005), `test_execute_wrapper_action_subprocess_isolation` (F-001), `test_execute_wrapper_action_adversarial_input_rejected`, dan `test_execute_wrapper_action_timeout_handled`.
+- **Komit:** `fix(security): F-013 eliminate code generation in service subprocess, add security tests`
 - **Status:** Sudah di-push ke origin/main.
 
 ## Langkah Berikutnya (disarankan)

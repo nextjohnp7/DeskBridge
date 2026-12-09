@@ -109,4 +109,8 @@ def install(app_name: str):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    # WARNING: debug=True is for local development only. Never run the Hub
+    # with debug=True when it is reachable by other users or the network —
+    # Werkzeug's debugger can execute arbitrary code. Use hub/run_production.py
+    # (waitress) for production deployment.
+    app.run(debug=False, port=5000)
