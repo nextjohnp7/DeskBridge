@@ -19,9 +19,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="deskbridge blender")
     sub = parser.add_subparsers(dest="command")
 
-    render_p = sub.add_parser("render", help="Render a Blender scene")
-    render_p.add_argument("--file", required=True, help="Path to .blend file")
-    render_p.add_argument("--output", required=True, help="Path to output file")
+    render_p = sub.add_parser("render_scene", help="Render a Blender scene")
+    render_p.add_argument("--file_path", required=True, help="Path to .blend file")
+    render_p.add_argument("--output_path", required=True, help="Path to output file")
     render_p.add_argument(
         "--confirm",
         action="store_true",
@@ -30,10 +30,10 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
 
-    if args.command == "render":
-        description = f"Render {args.file} to {args.output}"
+    if args.command == "render_scene":
+        description = f"Render {args.file_path} to {args.output_path}"
         if args.confirm or confirm_action("medium", description):
-            result = render_scene(args.file, args.output)
+            result = render_scene(args.file_path, args.output_path)
             if result["ok"]:
                 print(f"[OK] {result['message']}")
             else:

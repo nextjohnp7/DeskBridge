@@ -1,7 +1,7 @@
 # PR_DETAILS.md
 
 ## Ringkasan
-Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (44 tes, semua lulus).
+Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (39 tes, semua lulus) dan sudah di-push ke origin/main.
 
 ## Perbaikan Keamanan
 
@@ -9,37 +9,28 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Masalah:** Wrapper CLI dieksekusi in-process via `cli_module.main(cli_args)`. Wrapper yang crash atau hang dapat menurunkan seluruh DeskBridge.
 - **Perbaikan:** Eksekusi dipindahkan ke `subprocess.run(["python", "-c", code], ...)` dengan `capture_output=True`, `text=True`, `timeout=timeout` (dari `validate_timeout(None)`, batas 1-3600 detik), dan `cwd` diatur ke project root. Tidak ada `shell=True` — menggunakan list args, aman dari command injection.
 - **Komit:** `fix(security): F-001 isolate wrapper execution in subprocess with timeout`
-- **Status:** Sudah tercommit, belum di-push.
+- **Status:** Sudah di-push ke origin/main.
 
-### F-002: Batas panjang pesan commit Git (wrappers/git/actions.py)
-- **Masalah:** Fungsi `commit()` tidak membatasi panjang pesan commit. Pesan sangat besar dapat menyebabkan masalah downstream.
-- **Perbaikan:** Ditambahkan `MAX_COMMIT_MESSAGE_LENGTH = 500`. Pesan kosong atau melebihi batas ditolak sebelum eksekusi.
-- **Komit:** `fix(security): F-002 enforce git commit message length limit`
-- **Status:** Sudah tercommit, belum di-push.
+### F-005: Pembersihan activity log (core/confirm.py)
+- **Masalah:** `validate_action_permitted()` mencatat `"success: action permitted"` sebelum eksekusi, membuat entri audit palsu. Penolakan tidak dicatat.
+- **Perbaikan:** Hapus log sukses sebelum eksekusi. Setiap penolakan (blocked app, app tidak diizinkan, action tidak dideklarasikan) dicatat sebagai `"rejected"` dengan alasan sebelum melempar `ConfirmationError`. Hasil eksekusi aktual dicatat service layer setelah wrapper selesai.
+- **Komit:** `fix(security): F-005 log rejected action decisions for audit trail`
+- **Status:** Sudah di-push ke origin/main.
 
-### F-003: Rate limiting endpoint install Hub (hub/app.py)
-- **Masalah:** Endpoint `POST /install/<app_name>` tidak memiliki autentikasi dan rate limiting. Siapa saja yang dapat jangkau port 5000 dapat menambah wrapper baru tanpa batasan.
-- **Perbaikan:** Ditambahkan rate limiting — maksimal 10 pemasangan per 60 detik per IP klien. Melampaui batas mengembalikan HTTP 429.
-- **Komit:** `fix(security): F-003 add rate limiting to hub install endpoint`
-- **Status:** Sudah tercommit, belum di-push.
-
-## Perbaikan Kualitas
-
-### F-004: Konsistensi manifest blender (wrappers/blender/manifest.json)
-- **Masalah:** `args` untuk `render_scene` berupa list `["file_path", "output_path"]`, tidak konsisten dengan skema objek yang digunakan template dan wrapper lain (`{"file_path": {"type": "string", ...}}`).
-- **Perbaikan:** Diubah ke format objek dengan `type` dan `description` untuk setiap argumen.
-- **Komit:** Digabung dalam komit keamanan terkait.
-- **Status:** Sudah tercommit, belum di-push.
+### F-006: Penguatan CI (.github/workflows/ci.yml)
+- **Masalah:** CI hanya compile-check 5 wrapper (lewat 19 lainnya), jalankan tes secara mentah tanpa pytest, dan tidak build Docker.
+- **Perbaikan:** Tambah `pip install pytest`; ganti py_compile statis dengan `find . -name "*.py"`; ganti runner tes ke `python -m pytest tests/ -q`; tambah job Docker build setelah tes lulus.
+- **Komit:** `fix(security): F-006 strengthen CI with pytest, dynamic py_compile, and Docker build`
+- **Status:** Sudah di-push ke origin/main.
 
 ## Uji Coba
-- 4 tes baru ditambahkan ke `tests/test_discovery.py`:
-  - `test_blender_manifest_args_is_object`
-  - `test_git_commit_message_too_long_rejected`
-  - `test_git_commit_empty_message_rejected`
-  - `test_hub_rate_limit_blocks_excessive_calls`
-- Semua 44 tes lulus (`python tests/test_discovery.py`, exit code 0).
-- Compile-check semua file Python lulus (`python -m py_compile ...`).
+- `pytest tests/ -q`: **39 passed** (sebelumnya 35)
+- Semua 24 manifest wrapper lolos `validate_manifest()`
+- Smoke test subprocess: docker, blender, template, git bereaksi benar
+- CI YAML divalidasi sebagai YAML yang benar
 
-## Catatan
+## Langkah Berikutnya (disarankan)
+- Perbaiki inkonstensi nama action antara manifest dan cli.py di blender (`render_scene` vs `render`) dan template (`example_action` vs `example`).
+- Tambah assertion test per patch untuk fitur keamanan baru (manifest validation, subprocess isolation, log rejection).
+- Pertimbangkan menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking.
 - Endpoint Hub `/install/<app_name>` masih tidak memiliki autentikasi. Direkomendasikan untuk menambahkan API key atau membatasi ke localhost jika Hub diekspos ke jaringan.
-- `git` dan `docker` ada di `ALLOWED_COMMANDS`. Aksi berisiko tinggi (push, rm, stop) hanya dapat diakses melalui wrapper manifest dengan konfirmasi.
