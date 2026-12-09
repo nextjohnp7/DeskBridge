@@ -31,9 +31,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.command == "export_image":
-        description = f"Export {args.input} to {args.output}"
+        description = f"Export {args.input_path} to {args.output_path}"
         if args.confirm or confirm_action("medium", description):
-            result = export_image(args.input, args.output)
+            result = export_image(args.input_path, args.output_path)
             if result["ok"]:
                 print(f"[OK] {result['message']}")
             else:

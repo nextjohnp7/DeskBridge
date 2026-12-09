@@ -636,6 +636,73 @@ def test_hub_api_key_auth_required():
     print("Hub API key auth works")
 
 
+def test_validate_manifest_rejects_invalid_risk():
+    """validate_manifest rejects invalid risk level."""
+    from core.loader import validate_manifest
+    from core.confirm import ConfirmationError
+
+    manifest = {
+        "name": "testapp",
+        "version": "0.1.0",
+        "target_app": "TestApp",
+        "description": "Test wrapper",
+        "actions": {
+            "do_something": {
+                "description": "Do something",
+                "risk": "critical",
+                "args": {},
+            }
+        },
+    }
+    try:
+        validate_manifest(manifest, "testapp")
+        assert False, "Expected ConfirmationError for invalid risk"
+    except ConfirmationError as exc:
+        assert "invalid risk" in str(exc)
+    print("validate_manifest rejects invalid risk level")
+
+
+def test_validate_manifest_rejects_missing_required_field():
+    """validate_manifest rejects manifest missing required field."""
+    from core.loader import validate_manifest
+    from core.confirm import ConfirmationError
+
+    manifest = {
+        "name": "testapp",
+        "version": "0.1.0",
+        "target_app": "TestApp",
+        # missing "description" and "actions"
+    }
+    try:
+        validate_manifest(manifest, "testapp")
+        assert False, "Expected ConfirmationError for missing field"
+    except ConfirmationError as exc:
+        assert "missing required field" in str(exc)
+    print("validate_manifest rejects missing required field")
+
+
+def test_validate_manifest_accepts_valid_manifest():
+    """validate_manifest accepts a well-formed manifest."""
+    from core.loader import validate_manifest
+
+    manifest = {
+        "name": "testapp",
+        "version": "0.1.0",
+        "target_app": "TestApp",
+        "description": "Test wrapper",
+        "actions": {
+            "do_something": {
+                "description": "Do something",
+                "risk": "low",
+                "args": {"input": {"type": "string", "description": "Input"}},
+            }
+        },
+    }
+    # Should not raise
+    validate_manifest(manifest, "testapp")
+    print("validate_manifest accepts valid manifest")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -677,4 +744,7 @@ if __name__ == "__main__":
     test_git_commit_empty_message_rejected()
     test_hub_rate_limit_blocks_excessive_calls()
     test_hub_api_key_auth_required()
+    test_validate_manifest_rejects_invalid_risk()
+    test_validate_manifest_rejects_missing_required_field()
+    test_validate_manifest_accepts_valid_manifest()
     print("\nAll checks passed.")

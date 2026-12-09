@@ -14,7 +14,7 @@ def main(argv=None):
 
     conv = sub.add_parser("convert_to_pdf", help="Convert an office document to PDF")
     conv.add_argument("--input", required=True, help="Input office document file path")
-    conv.add_argument("--output-dir", required=True, help="Output directory for the PDF file")
+    conv.add_argument("--output_dir", required=True, help="Output directory for the PDF file")
     conv.add_argument("--confirm", action="store_true", help="Skip confirmation prompt")
 
     args = parser.parse_args(argv)
