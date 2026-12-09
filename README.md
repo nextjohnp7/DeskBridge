@@ -83,7 +83,10 @@ Declares the wrapper metadata and available actions:
 ```
 
 Each action requires: `description` (string), `risk` (`low`/`medium`/`high`),
-and `args` (object describing parameters).
+and `args`. `args` accepts two shapes:
+- **object**: `{"input": {"type": "string", "description": "..."}}` — used by most CLI wrappers.
+- **list**: `["file_path", "output_path"]` — used by GUI app wrappers (Blender, GIMP).
+Both are valid; validation accepts either shape.
 
 ### `wrappers/<app>/actions.py`
 
@@ -400,14 +403,35 @@ Hermes agent.
 python deskbridge.py wrappers
 ```
 
-Expected output:
+Expected output (24 terpasang):
 
 ```text
   - blender v0.1.0 (blender)
+  - clamav v0.1.0 (clamscan)
+  - docker v0.1.0 (docker)
+  - exiftool v0.1.0 (exiftool)
+  - fd v0.1.0 (fd)
+  - ffmpeg v0.1.0 (ffmpeg)
   - gimp v0.1.0 (gimp)
+  - git v0.1.0 (git)
+  - gnupg v0.1.0 (gpg)
+  - graphviz v0.1.0 (dot)
+  - handbrake v0.1.0 (handbrake)
+  - imagemagick v0.1.0 (imagemagick)
   - inkscape v0.1.0 (inkscape)
-  - obsidian v0.1.0 (obsidian)
-  - zotero v0.1.0 (zotero)
+  - jq v0.1.0 (jq)
+  - libreoffice v0.1.0 (libreoffice)
+  - musescore v0.1.0 (musescore)
+  - obsidian v0.1.0 (Obsidian)
+  - pandoc v0.1.0 (pandoc)
+  - ripgrep v0.1.0 (rg)
+  - sox v0.1.0 (sox)
+  - template v0.1.0 (template)
+  - terraform v0.1.0 (terraform)
+  - vlc v0.1.0 (vlc)
+  - yq v0.1.0 (yq)
+  - yt-dlp v0.1.0 (yt-dlp)
+  - zotero v0.1.0 (Zotero)
 ```
 
 ### Step 3: Try a low-risk action (no confirmation needed)
