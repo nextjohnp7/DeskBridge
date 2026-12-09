@@ -546,6 +546,21 @@ def test_security_rate_limit():
     print("Rate limiting works")
 
 
+def test_blender_manifest_args_is_object():
+    """Blender manifest args must be an object, not a list (consistency)."""
+    import json
+    import os
+
+    manifest_path = os.path.join(WRAPPERS_DIR, "blender", "manifest.json")
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        m = json.load(f)
+    action = m["actions"]["render_scene"]
+    assert isinstance(action["args"], dict), "blender args must be a dict/object"
+    assert "file_path" in action["args"], "blender args missing file_path"
+    assert "output_path" in action["args"], "blender args missing output_path"
+    print("Blender manifest args is object")
+
+
 def test_service_wrapper_path_validation():
     """Service layer validates file paths in wrapper args."""
     from core.service import execute_wrapper_action
@@ -555,6 +570,39 @@ def test_service_wrapper_path_validation():
     assert result["ok"] is False
     assert "traversal" in result.get("error", "").lower() or "forbidden" in result.get("error", "").lower()
     print("Service layer validates file paths")
+
+
+def test_git_commit_message_too_long_rejected():
+    """Git commit rejects messages longer than MAX_COMMIT_MESSAGE_LENGTH."""
+    from wrappers.git.actions import commit, MAX_COMMIT_MESSAGE_LENGTH
+
+    long_message = "x" * (MAX_COMMIT_MESSAGE_LENGTH + 1)
+    result = commit(long_message, path=".")
+    assert result["ok"] is False
+    assert "too long" in result.get("error", "").lower()
+    print("Git commit message length limit enforced")
+
+
+def test_git_commit_empty_message_rejected():
+    """Git commit rejects empty message."""
+    from wrappers.git.actions import commit
+
+    result = commit("", path=".")
+    assert result["ok"] is False
+    assert "non-empty" in result.get("error", "").lower()
+    print("Git commit empty message rejected")
+
+
+def test_hub_rate_limit_blocks_excessive_calls():
+    """Hub install endpoint rate limit blocks excessive calls."""
+    from hub.app import _check_hub_rate_limit, _hub_call_timestamps, _HUB_RATE_LIMIT_MAX_CALLS
+
+    _hub_call_timestamps.clear()
+    test_ip = "127.0.0.1"
+    for _ in range(_HUB_RATE_LIMIT_MAX_CALLS):
+        assert _check_hub_rate_limit(test_ip) is True
+    assert _check_hub_rate_limit(test_ip) is False
+    print("Hub rate limit blocks excessive calls")
 
 
 if __name__ == "__main__":
@@ -593,4 +641,8 @@ if __name__ == "__main__":
     test_security_coordinate_bounds()
     test_security_rate_limit()
     test_service_wrapper_path_validation()
+    test_blender_manifest_args_is_object()
+    test_git_commit_message_too_long_rejected()
+    test_git_commit_empty_message_rejected()
+    test_hub_rate_limit_blocks_excessive_calls()
     print("\nAll checks passed.")

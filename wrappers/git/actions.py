@@ -50,6 +50,8 @@ def status(path: str = ".") -> dict:
         return {"ok": False, "error": f"Git execution failed: {exc}"}
 
 
+MAX_COMMIT_MESSAGE_LENGTH = 500
+
 def commit(message: str, path: str = ".") -> dict:
     """Commit staged changes with a message.
 
@@ -60,6 +62,17 @@ def commit(message: str, path: str = ".") -> dict:
     Returns:
         Dict with "ok" and "message" or "error".
     """
+    if not isinstance(message, str) or not message:
+        return {"ok": False, "error": "Commit message must be a non-empty string"}
+    if len(message) > MAX_COMMIT_MESSAGE_LENGTH:
+        return {
+            "ok": False,
+            "error": (
+                f"Commit message too long ({len(message)} chars). "
+                f"Maximum {MAX_COMMIT_MESSAGE_LENGTH} chars allowed."
+            ),
+        }
+
     try:
         validate_command_allowed("git")
         validate_path_safe(path)
