@@ -191,8 +191,14 @@ def execute_wrapper_action(
 
     # Step 4: Execution — run wrapper CLI in an isolated subprocess with a
     # timeout so a crashing/hanging wrapper cannot take down DeskBridge.
+    # Wrapper cli.py files define main() but lack a __main__ guard, so call
+    # main() explicitly via -c with sys.path set to the project root.
     timeout = validate_timeout(None)
-    cmd = ["python", "-m", f"wrappers.{app_name}.cli"] + cli_args
+    code = (
+        "import sys; sys.path.insert(0, '.'); "
+        f"from wrappers.{app_name}.cli import main; main({cli_args!r})"
+    )
+    cmd = ["python", "-c", code]
 
     try:
         proc = subprocess.run(
