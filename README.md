@@ -502,7 +502,7 @@ python deskbridge.py log
 Expected output:
 
 ```text
-[FAILED] 2026-11-26T10:30:00.123456 blender render Blender binary not found. Install Blender and add it to PATH.
+[FAILED] 2026-11-26T10:30:00.123456 blender render_scene Blender binary not found. Install Blender and add it to PATH.
 [FAILED] 2026-11-26T10:31:00.456789 gimp export GIMP binary not found. Install GIMP and add it to PATH.
 ```
 
