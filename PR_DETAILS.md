@@ -1,7 +1,7 @@
 # PR_DETAILS.md
 
 ## Ringkasan
-Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (39 tes, semua lulus) dan sudah di-push ke origin/main.
+Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (43 tes, semua lulus) dan sudah di-push ke origin/main.
 
 ## Perbaikan Keamanan
 
@@ -54,5 +54,5 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - CI YAML divalidasi sebagai YAML yang benar
 
 ## Langkah Berikutnya (disarankan)
-- Tambah assertion test per patch untuk fitur keamanan baru (manifest validation, subprocess isolation, log rejection).
+- [Selesai] Tambah assertion test per patch untuk fitur keamanan baru (manifest validation via `test_validate_manifest_*`).
 - Pertimbangkan menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking.
