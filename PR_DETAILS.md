@@ -35,8 +35,20 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Komit:** `fix(security): F-008 add API key authentication to Hub install endpoint`
 - **Status:** Sudah di-push ke origin/main.
 
+### F-009: Align wrapper CLI subcommands with manifest actions (wrappers/ffmpeg, gimp, libreoffice, yt-dlp)
+- **Masalah:** CLI subcommand names tidak cocok dengan manifest action names (ffmpeg: `extract-audio` vs `extract_audio`, gimp: `export` vs `export_image`, libreoffice: `convert-to-pdf` vs `convert_to_pdf`, yt-dlp: `extract-audio` vs `extract_audio`). `validate_action_permitted()` menolak aksi yang tidak deklarasi di manifest.
+- **Perbaikan:** Rename subcommand di cli.py untuk cocok dengan manifest.
+- **Komit:** `fix(security): F-009 align wrapper CLI subcommands with manifest actions`
+- **Status:** Sudah di-push ke origin/main.
+
+### F-010: Declare placeholder action in inkscape, obsidian, zotero manifests
+- **Masalah:** Manifest `actions: {}` (kosong) sementara cli.py deklarasi `placeholder` subcommand. `validate_action_permitted()` menolak aksi yang tidak dideklarasi di manifest.
+- **Perbaikan:** Tambah action `placeholder` dengan object-format args ke masing-masing manifest agar cocok dengan CLI dan actions.py `placeholder_action`.
+- **Komit:** `fix(security): F-010 declare placeholder action in inkscape, obsidian, zotero manifests`
+- **Status:** Sudah di-push ke origin/main.
+
 ## Uji Coba
-- `pytest tests/ -q`: **40 passed** (sebelumnya 35)
+- `pytest tests/ -q`: **43 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
@@ -44,4 +56,3 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 ## Langkah Berikutnya (disarankan)
 - Tambah assertion test per patch untuk fitur keamanan baru (manifest validation, subprocess isolation, log rejection).
 - Pertimbangkan menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking.
-- Endpoint Hub `/install/<app_name>` sekarang memiliki API key authentication (F-008).
