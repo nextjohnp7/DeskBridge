@@ -476,7 +476,7 @@ If Blender **is** installed and the render succeeds:
 
 ```text
 Wrapper: Blender v0.1.0 (blender)
-[OK] Wrapper 'blender' action 'render' completed
+[OK] Wrapper 'blender' action 'render_scene' completed
 [LOG] Action recorded: blender render_scene
 ```
 
