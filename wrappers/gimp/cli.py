@@ -19,9 +19,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="deskbridge gimp")
     sub = parser.add_subparsers(dest="command")
 
-    export_p = sub.add_parser("export", help="Export an image with GIMP")
-    export_p.add_argument("--input", required=True, help="Path to input image")
-    export_p.add_argument("--output", required=True, help="Path to output image")
+    export_p = sub.add_parser("export_image", help="Export an image with GIMP")
+    export_p.add_argument("--input_path", required=True, help="Path to input image")
+    export_p.add_argument("--output_path", required=True, help="Path to output image")
     export_p.add_argument(
         "--confirm",
         action="store_true",
@@ -30,7 +30,7 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
 
-    if args.command == "export":
+    if args.command == "export_image":
         description = f"Export {args.input} to {args.output}"
         if args.confirm or confirm_action("medium", description):
             result = export_image(args.input, args.output)

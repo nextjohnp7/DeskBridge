@@ -18,7 +18,7 @@ def main(argv=None):
     dl.add_argument("--format", default="best", help="Format selector (default: best)")
     dl.add_argument("--confirm", action="store_true", help="Skip confirmation prompt")
 
-    ea = sub.add_parser("extract-audio", help="Download and extract audio only from a video URL")
+    ea = sub.add_parser("extract_audio", help="Download and extract audio only from a video URL")
     ea.add_argument("--url", required=True, help="URL of the video to extract audio from")
     ea.add_argument("--output", required=True, help="Output audio file path template")
     ea.add_argument("--format", default="mp3", choices=["mp3", "m4a", "opus", "flac", "wav", "aac"], help="Audio format (default: mp3)")
@@ -28,7 +28,7 @@ def main(argv=None):
 
     if args.command == "download":
         result = download(args.url, args.output, args.format)
-    elif args.command == "extract-audio":
+    elif args.command == "extract_audio":
         result = extract_audio(args.url, args.output, args.format)
     else:
         parser.print_help()
