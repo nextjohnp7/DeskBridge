@@ -477,7 +477,7 @@ If Blender **is** installed and the render succeeds:
 ```text
 Wrapper: Blender v0.1.0 (blender)
 [OK] Wrapper 'blender' action 'render' completed
-[LOG] Action recorded: blender render
+[LOG] Action recorded: blender render_scene
 ```
 
 ### Step 5: Try GIMP export
@@ -542,7 +542,7 @@ python deskbridge.py blender render_scene --file_path project.blend --output_pat
 ```text
 Wrapper: Blender v0.1.0 (blender)
 [OK] Rendered project.blend to render.png
-[LOG] Action recorded: blender render
+[LOG] Action recorded: blender render_scene
 ```
 
 **Expected output (user cancels):**
