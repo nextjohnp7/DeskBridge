@@ -42,7 +42,6 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - CI YAML divalidasi sebagai YAML yang benar
 
 ## Langkah Berikutnya (disarankan)
-- Perbaiki inkonstensi nama action antara manifest dan cli.py di blender (`render_scene` vs `render`) dan template (`example_action` vs `example`).
 - Tambah assertion test per patch untuk fitur keamanan baru (manifest validation, subprocess isolation, log rejection).
 - Pertimbangkan menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking.
-- Endpoint Hub `/install/<app_name>` masih tidak memiliki autentikasi. Direkomendasikan untuk menambahkan API key atau membatasi ke localhost jika Hub diekspos ke jaringan.
+- Endpoint Hub `/install/<app_name>` sekarang memiliki API key authentication (F-008).
