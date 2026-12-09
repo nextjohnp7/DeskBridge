@@ -15,7 +15,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="deskbridge template")
     sub = parser.add_subparsers(dest="command")
 
-    example = sub.add_parser("example", help="Run example action")
+    example = sub.add_parser("example_action", help="Run example action")
     example.add_argument("--input", required=True, help="Input file path")
     example.add_argument("--output", required=True, help="Output file path")
     example.add_argument(
@@ -26,7 +26,7 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
 
-    if args.command == "example":
+    if args.command == "example_action":
         result = example_action(args.input, args.output)
         if result["ok"]:
             print(f"[OK] {result['message']}")
