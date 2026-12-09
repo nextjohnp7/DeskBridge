@@ -36,7 +36,7 @@ Thin transport layer. Only parses command-line arguments and calls
 `core.service` functions. No business logic lives here.
 
 ```bash
-python deskbridge.py blender render --file scene.blend --output out.png --confirm
+python deskbridge.py blender render_scene --file_path scene.blend --output_path out.png --confirm
 python deskbridge.py desktop click --coordinate 100 200 --confirm
 python deskbridge.py log
 python deskbridge.py chart
@@ -140,7 +140,7 @@ python deskbridge.py libreoffice convert --input doc.docx --output doc.pdf --con
 
 ## Usage (MVP)
 ```bash
-python deskbridge.py blender render --file scene.blend --output out.png --confirm
+python deskbridge.py blender render_scene --file_path scene.blend --output_path out.png --confirm
 ```
 
 Without `--confirm`, a confirmation prompt is displayed for risky actions.
@@ -461,7 +461,7 @@ Blender wrapper declares a `render` action (medium risk). It requires
 `--file` and `--output` arguments.
 
 ```bash
-python deskbridge.py blender render --file scene.blend --output out.png --confirm
+python deskbridge.py blender render_scene --file_path scene.blend --output_path out.png --confirm
 ```
 
 Expected output (if Blender binary is not installed — expected on most
@@ -534,7 +534,7 @@ python deskbridge.py install blender
 # (see wrappers/blender/actions.py for the current stub implementation)
 
 # Step 3: Run render with confirmation
-python deskbridge.py blender render --file project.blend --output render.png --confirm
+python deskbridge.py blender render_scene --file_path project.blend --output_path render.png --confirm
 ```
 
 **Expected output (success):**
