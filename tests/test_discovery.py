@@ -605,6 +605,37 @@ def test_hub_rate_limit_blocks_excessive_calls():
     print("Hub rate limit blocks excessive calls")
 
 
+def test_hub_api_key_auth_required():
+    """Hub install endpoint requires API key when configured."""
+    import hub.app as hub_app
+
+    # No API key configured: no auth required
+    hub_app._HUB_API_KEY = ""
+    with hub_app.app.test_request_context():
+        result = hub_app._require_api_key()
+        assert result is None, "No auth required when API key not configured"
+
+    # API key configured: missing key rejected
+    hub_app._HUB_API_KEY = "test-secret-key"
+    with hub_app.app.test_request_context(headers={"X-API-Key": "wrong-key"}):
+        result = hub_app._require_api_key()
+        assert result is not None
+        assert result[1] == 401, "Wrong API key returns 401"
+
+    with hub_app.app.test_request_context(headers={}):
+        result = hub_app._require_api_key()
+        assert result is not None
+        assert result[1] == 401, "Missing API key returns 401"
+
+    # Correct key passes
+    with hub_app.app.test_request_context(headers={"X-API-Key": "test-secret-key"}):
+        result = hub_app._require_api_key()
+        assert result is None, "Correct API key passes"
+
+    hub_app._HUB_API_KEY = ""
+    print("Hub API key auth works")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -645,4 +676,5 @@ if __name__ == "__main__":
     test_git_commit_message_too_long_rejected()
     test_git_commit_empty_message_rejected()
     test_hub_rate_limit_blocks_excessive_calls()
+    test_hub_api_key_auth_required()
     print("\nAll checks passed.")
