@@ -25,7 +25,7 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 
 ## Uji Coba
 - `pytest tests/ -q`: **39 passed** (sebelumnya 35)
-- Semua 24 manifest wrapper lolos `validate_manifest()`
+- Semua 26 manifest wrapper lolos `validate_manifest()`
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
 
