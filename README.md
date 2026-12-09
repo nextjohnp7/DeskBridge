@@ -457,8 +457,8 @@ Install Hermes Agent (for the computer_use backend) or install pyautogui
 
 ### Step 4: Try a wrapper action (Blender render)
 
-Blender wrapper declares a `render` action (medium risk). It requires
-`--file` and `--output` arguments.
+Blender wrapper declares a `render_scene` action (medium risk). It requires
+`--file_path` and `--output_path` arguments.
 
 ```bash
 python deskbridge.py blender render_scene --file_path scene.blend --output_path out.png --confirm
