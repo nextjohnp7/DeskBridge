@@ -3,5 +3,14 @@
   "version": "0.1.0",
   "target_app": "Inkscape",
   "description": "Wrapper for controlling Inkscape headlessly via AI agents",
-  "actions": {}
+  "actions": {
+    "placeholder": {
+      "description": "Placeholder action for inkscape",
+      "risk": "medium",
+      "args": {
+        "input": {"type": "string", "description": "Path to input file"},
+        "output": {"type": "string", "description": "Path to output file"}
+      }
+    }
+  }
 }
