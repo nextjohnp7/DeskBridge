@@ -59,6 +59,12 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
 
+### F-012: Add ruff lint and mypy type checking to CI (.github/workflows/ci.yml, requirements-dev.txt)
+- **Masalah:** CI tidak menjalankan lint atau type checking, sehingga kesalahan gaya kode dan inkonsistensi tipe tidak terdeteksi sebelum merge.
+- **Perbaikan:** Tambah `requirements-dev.txt` (ruff==0.17.6, mypy==1.11.2), install di CI, dan tambah langkah `ruff check .` serta `mypy ... --ignore-missing-imports` ke job test. Perbaiki `chart_generator.py` `output_path: str | None` untuk memenuhi mypy.
+- **Komit:** `fix(security): F-012 add ruff lint and mypy type checking to CI`
+- **Status:** Sudah di-push ke origin/main.
+
 ## Langkah Berikutnya (disarankan)
 - [Selesai] Tambah assertion test per patch untuk fitur keamanan baru (manifest validation via `test_validate_manifest_*`).
-- Pertimbangkan menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking.
+- [Selesai] Menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking (F-012).
