@@ -3,12 +3,45 @@
 import os
 import subprocess
 
+from core.security import validate_path_safe
+
+MAX_PATH_LENGTH = 500
+
 
 def export_image(input_path: str, output_path: str) -> dict:
     """Export a GIMP image to an output file using GIMP batch mode.
 
     Returns a dictionary with key 'ok' (bool) and 'message' or 'error'.
     """
+    if not isinstance(input_path, str) or not input_path:
+        return {"ok": False, "error": "input_path must be a non-empty string"}
+    if not isinstance(output_path, str) or not output_path:
+        return {"ok": False, "error": "output_path must be a non-empty string"}
+    if len(input_path) > MAX_PATH_LENGTH:
+        return {
+            "ok": False,
+            "error": (
+                f"input_path too long ({len(input_path)} chars). "
+                f"Maximum {MAX_PATH_LENGTH} chars allowed."
+            ),
+        }
+    if len(output_path) > MAX_PATH_LENGTH:
+        return {
+            "ok": False,
+            "error": (
+                f"output_path too long ({len(output_path)} chars). "
+                f"Maximum {MAX_PATH_LENGTH} chars allowed."
+            ),
+        }
+    try:
+        input_path = validate_path_safe(input_path)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+    try:
+        output_path = validate_path_safe(output_path)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+
     if not os.path.exists(input_path):
         return {"ok": False, "error": f"Input file not found: {input_path}"}
 

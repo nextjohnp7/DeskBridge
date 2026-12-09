@@ -3,12 +3,45 @@
 import os
 import subprocess
 
+from core.security import validate_path_safe
+
+MAX_PATH_LENGTH = 500
+
 
 def render_scene(file_path: str, output_path: str) -> dict:
     """Render a Blender file using Blender headless mode.
 
     Returns a dictionary with key 'ok' (bool) and 'message' or 'error'.
     """
+    if not isinstance(file_path, str) or not file_path:
+        return {"ok": False, "error": "file_path must be a non-empty string"}
+    if not isinstance(output_path, str) or not output_path:
+        return {"ok": False, "error": "output_path must be a non-empty string"}
+    if len(file_path) > MAX_PATH_LENGTH:
+        return {
+            "ok": False,
+            "error": (
+                f"file_path too long ({len(file_path)} chars). "
+                f"Maximum {MAX_PATH_LENGTH} chars allowed."
+            ),
+        }
+    if len(output_path) > MAX_PATH_LENGTH:
+        return {
+            "ok": False,
+            "error": (
+                f"output_path too long ({len(output_path)} chars). "
+                f"Maximum {MAX_PATH_LENGTH} chars allowed."
+            ),
+        }
+    try:
+        file_path = validate_path_safe(file_path)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+    try:
+        output_path = validate_path_safe(output_path)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+
     if not os.path.exists(file_path):
         return {"ok": False, "error": f"Blender file not found: {file_path}"}
 
