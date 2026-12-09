@@ -195,30 +195,35 @@ def validate_action_permitted(
         3. Action is declared in the app manifest.
 
     Raises:
-        ConfirmationError: If any check fails.
+        ConfirmationError: If any check fails. Rejections are logged for
+        audit; successful permission is NOT logged here — the actual
+        execution result (success/failed) is logged by the service layer
+        after the action runs.
     """
     if app_name in BLOCKED_APPS:
-        raise ConfirmationError(
+        msg = (
             f"Application '{app_name}' is on the security block list "
             f"and cannot be executed."
         )
+        _log_decision("rejected", msg, app_name, action_name, args)
+        raise ConfirmationError(msg)
 
     if not is_app_allowed(app_name):
-        raise ConfirmationError(
+        msg = (
             f"Application '{app_name}' is not installed or not allowed. "
             f"Use 'deskbridge install {app_name}' to add it first."
         )
+        _log_decision("rejected", msg, app_name, action_name, args)
+        raise ConfirmationError(msg)
 
     if not is_action_allowed(app_name, action_name):
-        raise ConfirmationError(
+        msg = (
             f"Action '{action_name}' is not declared for application "
             f"'{app_name}'. Check wrappers/{app_name}/manifest.json "
             f"for available actions."
         )
-
-    _log_decision(
-        "success", "action permitted", app_name, action_name, args
-    )
+        _log_decision("rejected", msg, app_name, action_name, args)
+        raise ConfirmationError(msg)
 
 
 def validate_parameter(
