@@ -23,6 +23,18 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Komit:** `fix(security): F-006 strengthen CI with pytest, dynamic py_compile, and Docker build`
 - **Status:** Sudah di-push ke origin/main.
 
+### F-007: Align wrapper cli subcommand dan args dengan manifest (wrappers/template/cli.py)
+- **Masalah:** Template cli.py menggunakan subcommand `example` sementara manifest mendeklarasi `example_action`. Service layer memvalidasi terhadap manifest dan melewatkan action_name + args ke cli, sehingga ketidakcocokan menyebabkan error.
+- **Perbaikan:** Align subcommand names dan argument names dengan manifest sehingga wrapper execution mencapai business logic via subprocess isolation.
+- **Komit:** `fix(security): F-007 align wrapper cli subcommand and args with manifest`
+- **Status:** Sudah di-push ke origin/main.
+
+### F-008: Tambah API key authentication pada Hub install endpoint (hub/app.py)
+- **Masalah:** `POST /install/<app_name>` tidak memiliki autentikasi, memungkinkan pemasangan wrapper tidak sah melalui web Hub.
+- **Perbaikan:** Tambah env var `DESKBRIDGE_HUB_API_KEY`; ketika diisi, header `X-API-Key` diperlukan menggunakan `secrets.compare_digest` (timing-safe). Tidak diisi = dev mode, tidak perlu autentikasi.
+- **Komit:** `fix(security): F-008 add API key authentication to Hub install endpoint`
+- **Status:** Sudah di-push ke origin/main.
+
 ## Uji Coba
 - `pytest tests/ -q`: **39 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`
