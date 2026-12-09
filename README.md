@@ -762,7 +762,7 @@ blender --version
 - MCP server with 15 tools for Claude Desktop, Cursor, etc.
 - Security: path traversal protection, command allowlist, rate limiting
 - Activity log sanitization, rotation, and retention
-- 40 tests covering security, service, and transport layers
+- 42 tests covering security, service, and transport layers
 
 ### v0.1.0
 - Initial release with Blender, GIMP, Inkscape wrappers
@@ -786,7 +786,7 @@ blender --version
 - [x] Troubleshooting table
 - [x] FAQ
 - [x] Security: path traversal, command allowlist, rate limiting
-- [x] Testing: 40 tests covering all layers
+- [x] Testing: 43 tests covering all layers
 - [x] Distribution: Dockerfile, platform support, minimum versions
 - [x] Contribution: CONTRIBUTING.md, wrapper template
 - [x] Batch 1 CLI wrappers: FFmpeg, ImageMagick, Pandoc, LibreOffice, jq, ripgrep, fd, yq, ExifTool, Graphviz
