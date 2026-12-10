@@ -39,6 +39,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -294,14 +295,29 @@ def read_logs(limit: int | None = None) -> list[dict]:
 
 
 def clear_logs() -> None:
-    """Remove all activity log records, including rotated files."""
+    """Remove all activity log records, including rotated files.
+
+    Retries on PermissionError (Windows file locking) so a test that
+    previously held the log file open does not break subsequent runs.
+    """
     ensure_log_dir()
-    if os.path.exists(LOG_FILE):
-        os.remove(LOG_FILE)
+    files_to_remove = [LOG_FILE]
     for i in range(1, MAX_LOG_ROTATIONS + 1):
         rotated = f"{LOG_FILE}.{i}"
         if os.path.exists(rotated):
-            os.remove(rotated)
+            files_to_remove.append(rotated)
+    for path in files_to_remove:
+        if not os.path.exists(path):
+            continue
+        for _ in range(5):
+            try:
+                os.remove(path)
+                break
+            except PermissionError:
+                time.sleep(0.1)
+        else:
+            # Last attempt — let it raise if still locked
+            os.remove(path)
 
 
 def get_log_stats() -> dict:
