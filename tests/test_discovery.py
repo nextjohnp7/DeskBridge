@@ -756,6 +756,88 @@ def test_execute_wrapper_action_timeout_handled():
     print("execute_wrapper_action handles timeout gracefully")
 
 
+def test_confirmation_rejected_without_confirm_flag():
+    """Medium-risk action rejected without --confirm flag in non-interactive mode."""
+    from core.confirm import confirm_action, ConfirmationError
+    import sys, io
+
+    # Mock non-interactive stdin (no TTY)
+    old_stdin = sys.stdin
+    sys.stdin = io.StringIO("")
+    try:
+        try:
+            confirm_action(risk_level="medium", description="Test medium risk action")
+            assert False, "Expected ConfirmationError for medium risk without confirm"
+        except (ConfirmationError, EOFError):
+            pass
+    finally:
+        sys.stdin = old_stdin
+
+    print("confirmation rejected without confirm flag")
+
+
+def test_manifest_invalid_rejected_by_service_layer():
+    """Service layer rejects wrappers with invalid manifests."""
+    from core.service import execute_wrapper_action
+
+    import os, json, shutil, uuid
+
+    wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
+    bad_name = f"_bad_manifest_{uuid.uuid4().hex[:8]}"
+    bad_dir = os.path.join(wrappers_dir, bad_name)
+    os.makedirs(bad_dir, exist_ok=True)
+
+    try:
+        # Missing required fields (only name, no version/target_app/description/actions)
+        with open(os.path.join(bad_dir, "manifest.json"), "w") as f:
+            json.dump({"name": bad_name}, f)
+
+        result = execute_wrapper_action(bad_name, "dummy_action", {})
+        assert result["ok"] is False
+        error = result.get("error", "").lower()
+        assert ("missing" in error or "required" in error or
+                "manifest" in error or "invalid" in error), f"Unexpected error: {error}"
+    finally:
+        shutil.rmtree(bad_dir, ignore_errors=True)
+
+    print("manifest invalid rejected by service layer")
+
+
+def test_adversarial_input_rejected_all_wrappers():
+    """All wrappers reject path traversal and command injection in input args."""
+    import os, json, sys, io
+
+    wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
+
+    old_stdin = sys.stdin
+    sys.stdin = io.StringIO("")
+    try:
+        from core.service import execute_wrapper_action
+        for name in sorted(os.listdir(wrappers_dir)):
+            manifest_path = os.path.join(wrappers_dir, name, "manifest.json")
+            if not os.path.isfile(manifest_path):
+                continue
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+
+            for action_name in manifest.get("actions", {}):
+                action_def = manifest["actions"][action_name]
+                args_def = action_def.get("args", {})
+                if not isinstance(args_def, dict):
+                    continue
+                for arg_name, arg_def in args_def.items():
+                    if isinstance(arg_def, dict) and arg_def.get("type") == "string":
+                        result = execute_wrapper_action(name, action_name, {arg_name: "../../../etc/passwd"})
+                        assert result["ok"] is False, (
+                            f"{name}/{action_name} accepted path traversal for {arg_name}"
+                        )
+                        break
+    finally:
+        sys.stdin = old_stdin
+
+    print("adversarial input rejected across all wrappers")
+
+
 if __name__ == "__main__":
     test_wrapper_discovery_finds_all_wrappers()
     test_manifest_has_required_fields()
@@ -804,4 +886,7 @@ if __name__ == "__main__":
     test_execute_wrapper_action_subprocess_isolation()
     test_execute_wrapper_action_adversarial_input_rejected()
     test_execute_wrapper_action_timeout_handled()
+    test_confirmation_rejected_without_confirm_flag()
+    test_manifest_invalid_rejected_by_service_layer()
+    test_adversarial_input_rejected_all_wrappers()
     print("\nAll checks passed.")

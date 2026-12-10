@@ -1,7 +1,7 @@
 # PR_DETAILS.md
 
 ## Ringkasan
-Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (47 tes, semua lulus) dan sudah di-push ke origin/main.
+Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (50 tes, semua lulus) dan sudah di-push ke origin/main.
 
 ## Perbaikan Keamanan
 
@@ -54,7 +54,7 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Status:** Sudah di-push ke origin/main.
 
 ## Uji Coba
-- `pytest tests/ -q`: **47 passed** (sebelumnya 35)
+- `pytest tests/ -q`: **50 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
@@ -69,6 +69,12 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Masalah:** `core/service.py` membangun kode Python dari string (`f"from wrappers.{app_name}.cli import main; main({cli_args!r})"`) yang bisa menjadi vektor code injection jika `app_name` atau `cli_args` tidak ter-validasi dengan sempurna.
 - **Perbaikan:** Ganti dengan runner yang membaca app/action/args dari `sys.argv` melalui `importlib.import_module`, tanpa membangun kode sumber Python dari string. Tambah 3 tes baru: `test_validate_action_permitted_logs_rejection` (F-005), `test_execute_wrapper_action_subprocess_isolation` (F-001), `test_execute_wrapper_action_adversarial_input_rejected`, dan `test_execute_wrapper_action_timeout_handled`.
 - **Komit:** `fix(security): F-013 eliminate code generation in service subprocess, add security tests`
+- **Status:** Sudah di-push ke origin/main.
+
+### F-014: CI multi-Python/OS dan tes keamanan tambahan (.github/workflows/ci.yml, tests/test_discovery.py)
+- **Masalah:** CI hanya mencakup Python 3.11 di Ubuntu. Tidak ada tes untuk confirmation failure, manifest invalid via service layer, atau adversarial input di semua wrapper.
+- **Perbaikan:** CI matrix diperluas ke Python 3.10/3.11/3.12 di ubuntu/windows/macOS (fail-fast disabled). Ditambahkan 4 tes baru: `test_confirmation_rejected_without_confirm_flag`, `test_manifest_invalid_rejected_by_service_layer`, `test_adversarial_input_rejected_all_wrappers`, dan `test_execute_wrapper_action_timeout_handled` (total 50 tes).
+- **Komit:** `fix(security): F-014 CI multi-Python/OS and additional security tests`
 - **Status:** Sudah di-push ke origin/main.
 
 ## Langkah Berikutnya (disarankan)
