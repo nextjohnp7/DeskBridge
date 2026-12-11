@@ -23,9 +23,9 @@ import sys
 from typing import Any
 
 try:
-    from mcp.server import Server
     import mcp.server.stdio
-    import mcp.types as types
+    from mcp import types
+    from mcp.server import Server
     MCP_AVAILABLE = True
 except ImportError:
     MCP_AVAILABLE = False
@@ -262,7 +262,7 @@ def build_server() -> Server:
         """Handle a tool call from an MCP client."""
         try:
             result = _dispatch(name, arguments or {})
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             result = {"ok": False, "error": str(exc)}
 
         text = json.dumps(result, indent=2, ensure_ascii=False)

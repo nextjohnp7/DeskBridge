@@ -63,7 +63,7 @@ def test_cli_help_runs():
 
 def test_activity_log_record_and_read():
     """Activity log can record and read back entries."""
-    from core.activity_log import record_action, read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs, record_action
 
     clear_logs()
     record_action("testapp", "testaction", {"arg1": "val1"}, "success", "done")
@@ -94,7 +94,17 @@ def test_chart_generator_creates_file():
 
 def test_desktop_control_requires_hermes_agent():
     """Desktop control functions return clear error outside Hermes agent context."""
-    from core.desktop_control import capture, click, type_text, press_keys, scroll, drag, list_apps, list_windows, focus_app
+    from core.desktop_control import (
+        capture,
+        click,
+        drag,
+        focus_app,
+        list_apps,
+        list_windows,
+        press_keys,
+        scroll,
+        type_text,
+    )
 
     # All functions should return ok=False with a clear error message
     result = capture()
@@ -148,9 +158,11 @@ def test_mcp_server_builds():
 
 def test_mcp_server_tools():
     """MCP server exposes expected tools."""
-    from core.mcp_server import build_server
-    import mcp.types as types
     import asyncio
+
+    from mcp import types
+
+    from core.mcp_server import build_server
 
     server = build_server()
 
@@ -193,7 +205,7 @@ def test_mcp_dispatch_unknown_tool():
 
 def test_confirm_low_risk_auto_approves():
     """Low-risk actions are auto-approved without prompt."""
-    from core.confirm import confirm_action, LOW
+    from core.confirm import LOW, confirm_action
 
     result = confirm_action(LOW, "capture screenshot", app="desktop", action="capture")
     assert result is True
@@ -202,8 +214,9 @@ def test_confirm_low_risk_auto_approves():
 
 def test_confirm_medium_rejects_non_interactive():
     """Medium/high-risk actions rejected in non-interactive mode without --confirm."""
-    from core.confirm import confirm_action, MEDIUM, ConfirmationError
     from unittest.mock import patch
+
+    from core.confirm import MEDIUM, ConfirmationError, confirm_action
 
     with patch("sys.stdin.isatty", return_value=False):
         try:
@@ -216,7 +229,7 @@ def test_confirm_medium_rejects_non_interactive():
 
 def test_confirm_medium_approves_with_confirm_flag():
     """Medium/high-risk actions approved with --confirm flag in non-interactive mode."""
-    from core.confirm import confirm_action, MEDIUM, HIGH
+    from core.confirm import HIGH, MEDIUM, confirm_action
 
     assert confirm_action(MEDIUM, "click element", confirm=True, app="desktop", action="click") is True
     assert confirm_action(HIGH, "press keys", confirm=True, app="desktop", action="key") is True
@@ -225,7 +238,7 @@ def test_confirm_medium_approves_with_confirm_flag():
 
 def test_validate_unknown_app_rejected():
     """Unknown application is rejected by allowlist."""
-    from core.confirm import validate_action_permitted, ConfirmationError
+    from core.confirm import ConfirmationError, validate_action_permitted
 
     try:
         validate_action_permitted("nonexistent_app", "some_action")
@@ -237,7 +250,7 @@ def test_validate_unknown_app_rejected():
 
 def test_validate_unknown_action_rejected():
     """Unknown action for a known app is rejected by allowlist."""
-    from core.confirm import validate_action_permitted, ConfirmationError
+    from core.confirm import ConfirmationError, validate_action_permitted
 
     try:
         validate_action_permitted("blender", "nonexistent_action")
@@ -249,7 +262,7 @@ def test_validate_unknown_action_rejected():
 
 def test_validate_blocked_app_rejected():
     """Blocked application is rejected even if installed."""
-    from core.confirm import validate_action_permitted, ConfirmationError, BLOCKED_APPS
+    from core.confirm import BLOCKED_APPS, ConfirmationError, validate_action_permitted
 
     BLOCKED_APPS.add("dangerous_app")
     try:
@@ -264,7 +277,7 @@ def test_validate_blocked_app_rejected():
 
 def test_validate_parameter_type_error():
     """Wrong parameter type is rejected."""
-    from core.confirm import validate_parameter, ConfirmationError
+    from core.confirm import ConfirmationError, validate_parameter
 
     try:
         validate_parameter("count", "not_a_number", int)
@@ -276,7 +289,7 @@ def test_validate_parameter_type_error():
 
 def test_validate_parameter_range_error():
     """Out-of-range parameter is rejected."""
-    from core.confirm import validate_parameter, ConfirmationError
+    from core.confirm import ConfirmationError, validate_parameter
 
     try:
         validate_parameter("level", 999, int, min_value=1, max_value=100)
@@ -288,7 +301,7 @@ def test_validate_parameter_range_error():
 
 def test_validate_coordinates_invalid():
     """Invalid coordinate pair is rejected."""
-    from core.confirm import validate_coordinates, ConfirmationError
+    from core.confirm import ConfirmationError, validate_coordinates
 
     try:
         validate_coordinates([1, 2, 3])
@@ -309,7 +322,7 @@ def test_validate_coordinates_invalid():
 
 def test_activity_log_sanitizes_sensitive_keys():
     """Sensitive keys (password, token, file path) are redacted in log."""
-    from core.activity_log import record_action, read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs, record_action
 
     clear_logs()
     record_action(
@@ -329,7 +342,7 @@ def test_activity_log_sanitizes_sensitive_keys():
 
 def test_activity_log_sanitizes_sensitive_values():
     """Values that look like tokens/hashes are redacted."""
-    from core.activity_log import record_action, read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs, record_action
 
     clear_logs()
     record_action(
@@ -359,7 +372,7 @@ def test_activity_log_rejects_invalid_status():
 
 def test_activity_log_get_stats():
     """get_log_stats returns correct summary."""
-    from core.activity_log import record_action, clear_logs, get_log_stats
+    from core.activity_log import clear_logs, get_log_stats, record_action
 
     clear_logs()
     record_action("app1", "action1", {}, "success", "")
@@ -378,7 +391,7 @@ def test_activity_log_get_stats():
 
 def test_activity_log_clear_removes_all():
     """clear_logs removes all records."""
-    from core.activity_log import record_action, read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs, record_action
 
     clear_logs()
     record_action("app1", "action1", {}, "success", "")
@@ -390,7 +403,7 @@ def test_activity_log_clear_removes_all():
 
 def test_activity_log_read_limit():
     """read_logs respects limit parameter."""
-    from core.activity_log import record_action, read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs, record_action
 
     clear_logs()
     for i in range(5):
@@ -573,7 +586,7 @@ def test_service_wrapper_path_validation():
 
 def test_git_commit_message_too_long_rejected():
     """Git commit rejects messages longer than MAX_COMMIT_MESSAGE_LENGTH."""
-    from wrappers.git.actions import commit, MAX_COMMIT_MESSAGE_LENGTH
+    from wrappers.git.actions import MAX_COMMIT_MESSAGE_LENGTH, commit
 
     long_message = "x" * (MAX_COMMIT_MESSAGE_LENGTH + 1)
     result = commit(long_message, path=".")
@@ -594,7 +607,11 @@ def test_git_commit_empty_message_rejected():
 
 def test_hub_rate_limit_blocks_excessive_calls():
     """Hub install endpoint rate limit blocks excessive calls."""
-    from hub.app import _check_hub_rate_limit, _hub_call_timestamps, _HUB_RATE_LIMIT_MAX_CALLS
+    from hub.app import (
+        _HUB_RATE_LIMIT_MAX_CALLS,
+        _check_hub_rate_limit,
+        _hub_call_timestamps,
+    )
 
     _hub_call_timestamps.clear()
     test_ip = "127.0.0.1"
@@ -637,8 +654,8 @@ def test_hub_api_key_auth_required():
 
 def test_validate_manifest_rejects_invalid_risk():
     """validate_manifest rejects invalid risk level."""
-    from core.loader import validate_manifest
     from core.confirm import ConfirmationError
+    from core.loader import validate_manifest
 
     manifest = {
         "name": "testapp",
@@ -663,8 +680,8 @@ def test_validate_manifest_rejects_invalid_risk():
 
 def test_validate_manifest_rejects_missing_required_field():
     """validate_manifest rejects manifest missing required field."""
-    from core.loader import validate_manifest
     from core.confirm import ConfirmationError
+    from core.loader import validate_manifest
 
     manifest = {
         "name": "testapp",
@@ -704,8 +721,8 @@ def test_validate_manifest_accepts_valid_manifest():
 
 def test_validate_action_permitted_logs_rejection():
     """validate_action_permitted logs rejection before raising ConfirmationError."""
-    from core.confirm import validate_action_permitted, ConfirmationError
-    from core.activity_log import read_logs, clear_logs
+    from core.activity_log import clear_logs, read_logs
+    from core.confirm import ConfirmationError, validate_action_permitted
 
     clear_logs()
     try:
@@ -758,9 +775,10 @@ def test_execute_wrapper_action_timeout_handled():
 
 def test_confirmation_rejected_without_confirm_flag():
     """Medium-risk action rejected without --confirm flag in non-interactive mode."""
-    from core.confirm import confirm_action, ConfirmationError
-    import sys
     import io
+    import sys
+
+    from core.confirm import ConfirmationError, confirm_action
 
     # Mock non-interactive stdin (no TTY)
     old_stdin = sys.stdin
@@ -779,12 +797,12 @@ def test_confirmation_rejected_without_confirm_flag():
 
 def test_manifest_invalid_rejected_by_service_layer():
     """Service layer rejects wrappers with invalid manifests."""
-    from core.service import execute_wrapper_action
-
-    import os
     import json
+    import os
     import shutil
     import uuid
+
+    from core.service import execute_wrapper_action
 
     wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
     bad_name = f"_bad_manifest_{uuid.uuid4().hex[:8]}"
@@ -809,10 +827,10 @@ def test_manifest_invalid_rejected_by_service_layer():
 
 def test_adversarial_input_rejected_all_wrappers():
     """All wrappers reject path traversal and command injection in input args."""
-    import os
-    import json
-    import sys
     import io
+    import json
+    import os
+    import sys
 
     wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
 

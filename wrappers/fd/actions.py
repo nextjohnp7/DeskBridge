@@ -34,6 +34,7 @@ def find(pattern: str, path: str, entry_type: str = "f") -> dict:
     try:
         result = subprocess.run(
             ["fd", pattern, path, "-t", entry_type],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

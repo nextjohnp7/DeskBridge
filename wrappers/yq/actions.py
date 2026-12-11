@@ -32,6 +32,7 @@ def eval_yaml(input_file: str, expression: str) -> dict:
     try:
         result = subprocess.run(
             ["yq", expression, input_file],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

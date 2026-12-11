@@ -45,6 +45,7 @@ def convert(input_file: str, output_file: str, format: str = "pdf") -> dict:
             capture_output=True,
             text=True,
             timeout=300,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Converted {input_file} to {output_file} ({format})"}

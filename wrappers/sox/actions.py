@@ -43,6 +43,7 @@ def merge(inputs: str, output: str) -> dict:
             capture_output=True,
             text=True,
             timeout=300,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Merged {len(input_list)} track(s) into {output}"}
@@ -85,6 +86,7 @@ def resample(input_file: str, output: str, rate: str = "44100") -> dict:
             capture_output=True,
             text=True,
             timeout=300,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Resampled {input_file} to {rate} Hz -> {output}"}

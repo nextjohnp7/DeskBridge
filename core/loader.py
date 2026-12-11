@@ -6,7 +6,6 @@ import os
 
 from core.confirm import ConfirmationError
 
-
 VALID_RISK_LEVELS = {"low", "medium", "high"}
 
 

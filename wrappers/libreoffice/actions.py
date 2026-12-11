@@ -42,6 +42,7 @@ def convert_to_pdf(input_file: str, output_dir: str) -> dict:
                 "--outdir", output_dir,
                 input_file,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

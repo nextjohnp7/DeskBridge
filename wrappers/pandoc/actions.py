@@ -47,6 +47,7 @@ def convert(
                 "-t", to_format,
                 "-o", output_file,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

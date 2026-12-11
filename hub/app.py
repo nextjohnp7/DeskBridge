@@ -6,9 +6,9 @@ and provides CLI commands for using them.
 
 import json
 import os
+import re
 import secrets
 import sys
-import re
 import time
 from collections import defaultdict
 
@@ -42,7 +42,7 @@ def _validate_hub_app_name(app_name: str) -> str | None:
         return (
             "App name may only contain letters, digits, underscores, and hyphens"
         )
-    if ".." in app_name or app_name.startswith(".") or app_name.startswith("/"):
+    if ".." in app_name or app_name.startswith((".", "/")):
         return "App name contains invalid path characters"
     return None
 

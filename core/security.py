@@ -18,7 +18,6 @@ import os
 import time
 from typing import Any
 
-
 # --- Path traversal protection ---
 
 _FORBIDDEN_PATH_SEGMENTS = {"..", "~"}

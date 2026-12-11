@@ -9,7 +9,6 @@ from xml.sax.saxutils import escape
 
 from core.activity_log import read_logs
 
-
 REPORT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports")
 
 

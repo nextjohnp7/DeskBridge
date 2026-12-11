@@ -33,6 +33,7 @@ def init(path: str) -> dict:
     try:
         result = subprocess.run(
             ["terraform", f"-chdir={path}", "init"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,
@@ -69,6 +70,7 @@ def plan(path: str) -> dict:
     try:
         result = subprocess.run(
             ["terraform", f"-chdir={path}", "plan"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,
@@ -110,6 +112,7 @@ def apply(path: str, auto_approve: bool = False) -> dict:
             cmd.append("-auto-approve")
         result = subprocess.run(
             cmd,
+            check=False,
             capture_output=True,
             text=True,
             timeout=600,
@@ -150,6 +153,7 @@ def destroy(path: str, auto_approve: bool = False) -> dict:
             cmd.append("-auto-approve")
         result = subprocess.run(
             cmd,
+            check=False,
             capture_output=True,
             text=True,
             timeout=600,

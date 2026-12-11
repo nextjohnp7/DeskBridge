@@ -27,8 +27,8 @@ from core.activity_log import (
 )
 from core.chart_generator import generate_chart
 from core.confirm import (
-    ConfirmationError,
     DESKTOP_RISK_LEVELS,
+    ConfirmationError,
     confirm_action,
     requires_confirmation,
     validate_action_permitted,
@@ -136,8 +136,8 @@ def execute_wrapper_action(
 
     # Step 2: Load manifest for arg type definitions (before parameter validation)
     try:
-        manifest, cli_module = load_wrapper(app_name)
-    except Exception as exc:
+        manifest, _ = load_wrapper(app_name)
+    except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"Unable to load wrapper '{app_name}': {exc}"}
 
     action_def = manifest.get("actions", {}).get(action_name, {})
@@ -260,6 +260,7 @@ def execute_wrapper_action(
             text=True,
             timeout=timeout,
             cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            check=False,
         )
     except subprocess.TimeoutExpired:
         record_wrapper_action(
@@ -332,7 +333,7 @@ def _get_action_risk_level(app_name: str, action_name: str) -> str:
         actions = manifest.get("actions", {})
         action_def = actions.get(action_name, {})
         return action_def.get("risk", "medium")
-    except Exception:
+    except Exception:  # noqa: BLE001
         return "medium"
 
 

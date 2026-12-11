@@ -39,6 +39,7 @@ def filter_json(input_file: str, expression: str, output_file: str | None = None
             with open(output_file, "w", encoding="utf-8"):
                 result = subprocess.run(
                     cmd,
+                    check=False,
                     capture_output=False,
                     text=True,
                     timeout=300,
@@ -46,6 +47,7 @@ def filter_json(input_file: str, expression: str, output_file: str | None = None
         else:
             result = subprocess.run(
                 cmd,
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=300,
@@ -83,6 +85,7 @@ def validate_json(input_file: str) -> dict:
     try:
         result = subprocess.run(
             ["jq", "empty", input_file],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

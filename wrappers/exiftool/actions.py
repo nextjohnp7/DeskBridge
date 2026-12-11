@@ -35,6 +35,7 @@ def read_metadata(input_file: str, tag: str | None = None) -> dict:
             cmd.insert(1, "-" + tag)
         result = subprocess.run(
             cmd,
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

@@ -49,6 +49,7 @@ def snapshot(input_file: str, output_file: str, timestamp: str = "30") -> dict:
             capture_output=True,
             text=True,
             timeout=120,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Snapshot taken from {input_file} at {timestamp}s -> {output_file}"}
@@ -84,6 +85,7 @@ def play(input_file: str) -> dict:
             capture_output=True,
             text=True,
             timeout=120,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Played {input_file} via VLC"}

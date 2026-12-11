@@ -230,8 +230,8 @@ def validate_parameter(
     name: str,
     value: Any,
     expected_type: type,
-    min_value: int | float | None = None,
-    max_value: int | float | None = None,
+    min_value: float | None = None,
+    max_value: float | None = None,
     allowed_values: list | None = None,
 ) -> Any:
     """Validate a single parameter value.

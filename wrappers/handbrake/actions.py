@@ -46,6 +46,7 @@ def transcode(input_file: str, output_file: str, preset: str = "Fast 1080p30") -
                 "-o", output_file,
                 "--preset", preset,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=3600,

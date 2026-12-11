@@ -42,6 +42,7 @@ def encrypt(input_file: str, recipient: str, output_file: str) -> dict:
                 "--output", output_file,
                 input_file,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,
@@ -85,6 +86,7 @@ def decrypt(input_file: str, output_file: str) -> dict:
                 "--output", output_file,
                 input_file,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,
@@ -114,6 +116,7 @@ def list_keys() -> dict:
     try:
         result = subprocess.run(
             ["gpg", "--list-keys"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=30,

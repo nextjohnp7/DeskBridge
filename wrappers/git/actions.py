@@ -33,6 +33,7 @@ def status(path: str = ".") -> dict:
     try:
         result = subprocess.run(
             ["git", "-C", path, "status", "--short"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=30,
@@ -84,6 +85,7 @@ def commit(message: str, path: str = ".") -> dict:
     try:
         result = subprocess.run(
             ["git", "-C", path, "commit", "-m", message],
+            check=False,
             capture_output=True,
             text=True,
             timeout=60,
@@ -120,6 +122,7 @@ def pull(path: str = ".") -> dict:
     try:
         result = subprocess.run(
             ["git", "-C", path, "pull"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,
@@ -158,6 +161,7 @@ def push(path: str = ".", remote: str = "origin", branch: str = "main") -> dict:
     try:
         result = subprocess.run(
             ["git", "-C", path, "push", remote, branch],
+            check=False,
             capture_output=True,
             text=True,
             timeout=120,

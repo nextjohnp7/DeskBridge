@@ -37,6 +37,7 @@ def scan(path: str, remove: bool = False) -> dict:
             cmd.append("--remove")
         result = subprocess.run(
             cmd,
+            check=False,
             capture_output=True,
             text=True,
             timeout=600,

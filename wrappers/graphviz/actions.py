@@ -43,6 +43,7 @@ def render(input_file: str, output_file: str, format: str = "svg") -> dict:
                 "-o", output_file,
                 input_file,
             ],
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

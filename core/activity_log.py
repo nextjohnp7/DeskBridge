@@ -40,9 +40,8 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
-
 
 LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs")
 LOG_FILE = os.path.join(LOG_DIR, "activity.log")
@@ -154,7 +153,7 @@ def _apply_retention() -> None:
     if RETENTION_DAYS <= 0:
         return
 
-    cutoff = datetime.now() - timedelta(days=RETENTION_DAYS)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)
     files_to_clean = [LOG_FILE]
     for i in range(1, MAX_LOG_ROTATIONS + 1):
         rotated = f"{LOG_FILE}.{i}"
@@ -230,7 +229,7 @@ def record_action(
     _rotate_if_needed()
 
     record = {
-        "timestamp": datetime.now().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "version": 1,
         "app": app_name,
         "action": action,

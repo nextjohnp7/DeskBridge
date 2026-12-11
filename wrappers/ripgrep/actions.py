@@ -33,6 +33,7 @@ def search(pattern: str, path: str, case_sensitive: bool = False) -> dict:
             cmd.insert(1, "-i")
         result = subprocess.run(
             cmd,
+            check=False,
             capture_output=True,
             text=True,
             timeout=300,

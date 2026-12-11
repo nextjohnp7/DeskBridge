@@ -55,7 +55,7 @@ def placeholder_action(input_path: str, output_path: str) -> dict:
         f.write(actions_template)
 
     # cli.py
-    cli_template = '''"""CLI entry point for the {app} wrapper."""
+    cli_template = f'''"""CLI entry point for the {app_name} wrapper."""
 
 import argparse
 import os
@@ -73,10 +73,10 @@ from .actions import placeholder_action
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="deskbridge {app}")
+    parser = argparse.ArgumentParser(prog="deskbridge {app_name}")
     sub = parser.add_subparsers(dest="command")
 
-    action_p = sub.add_parser("placeholder", help="Placeholder action for {app}")
+    action_p = sub.add_parser("placeholder", help="Placeholder action for {app_name}")
     action_p.add_argument("--input", required=True, help="Path to input file")
     action_p.add_argument("--output", required=True, help="Path to output file")
     action_p.add_argument(
@@ -102,7 +102,7 @@ def main(argv=None):
     else:
         parser.print_help()
         sys.exit(1)
-'''.format(app=app_name)
+'''
     with open(os.path.join(wrapper_dir, "cli.py"), "w", encoding="utf-8") as f:
         f.write(cli_template)
 

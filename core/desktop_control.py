@@ -374,11 +374,19 @@ class PyAutoGUIBackend(DesktopBackend):
         if not check["ok"]:
             return check
         try:
-            import pyautogui
             import tempfile
+
+            import pyautogui
             screenshot = pyautogui.screenshot()
-            tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False, dir=os.getcwd())
-            screenshot.save(tmp.name)
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False, dir=os.getcwd()) as tmp:
+                screenshot.save(tmp.name)
+                return {
+                    "ok": True,
+                    "message": f"Captured screenshot: {tmp.name}",
+                    "screenshot_path": tmp.name,
+                    "element_count": None,
+                    "app": app,
+                }
             return {
                 "ok": True,
                 "message": f"Captured screenshot: {tmp.name}",
@@ -386,7 +394,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "element_count": None,
                 "app": app,
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def click(
@@ -412,7 +420,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "error": "PyAutoGUI backend requires --coordinate, not --element",
                 "app": app,
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def type_text(
@@ -425,7 +433,7 @@ class PyAutoGUIBackend(DesktopBackend):
             import pyautogui
             pyautogui.write(text)
             return {"ok": True, "message": "Typed text", "app": app}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def press_keys(
@@ -439,7 +447,7 @@ class PyAutoGUIBackend(DesktopBackend):
             key_list = keys.replace("cmd", "command").split("+")
             pyautogui.hotkey(*key_list)
             return {"ok": True, "message": f"Pressed keys: {keys}", "app": app}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def scroll(
@@ -461,7 +469,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "message": f"Scrolled {direction} ({amount} ticks)",
                 "app": app,
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def drag(
@@ -489,7 +497,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "error": "PyAutoGUI backend requires --from-coordinate and --to-coordinate",
                 "app": app,
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc), "app": app}
 
     def list_apps(self) -> dict:
@@ -504,7 +512,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "message": f"Active window: {active or 'unknown'}",
                 "apps": [active] if active else [],
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc)}
 
     def list_windows(self) -> dict:
@@ -519,7 +527,7 @@ class PyAutoGUIBackend(DesktopBackend):
                 "message": f"Active window: {active or 'unknown'}",
                 "windows": [active] if active else [],
             }
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc)}
 
     def focus_app(self, app: str, raise_window: bool = False) -> dict:

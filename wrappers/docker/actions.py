@@ -28,6 +28,7 @@ def ps() -> dict:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         if result.returncode == 0:
             output = result.stdout.strip()
@@ -58,6 +59,7 @@ def images() -> dict:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         if result.returncode == 0:
             output = result.stdout.strip()
@@ -91,6 +93,7 @@ def stop(container: str) -> dict:
             capture_output=True,
             text=True,
             timeout=60,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Stopped container '{container}'"}
@@ -128,6 +131,7 @@ def rm(container: str, force: bool = False) -> dict:
             capture_output=True,
             text=True,
             timeout=60,
+            check=False,
         )
         if result.returncode == 0:
             return {"ok": True, "message": f"Removed container '{container}'"}
