@@ -77,6 +77,18 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Komit:** `fix(security): F-014 CI multi-Python/OS and additional security tests`
 - **Status:** Sudah di-push ke origin/main.
 
+### F-015: Manifest-driven parameter validation di service layer (core/service.py)
+- **Masalah:** `execute_wrapper_action()` memvalidasi parameter hanya berdasarkan kunci yang diketahui secara statis (`file`, `path`, `input`, `output`, `element`, `amount`, `x`, `y`). Parameter dari manifest yang tidak dikenal tidak divalidasi tipe datanya, sehingga nilai salah tipe dapat sampai ke subprocess wrapper.
+- **Perbaikan:** Tambah validasi tipe parameter yang diturunkan dari `manifest.json` (`args` object). Setiap argumen dicek tipe-nya (`integer`, `number`/`float`, `boolean`, `string`) sesuai definisi manifest sebelum dikirim ke wrapper. Path-traversal protection tetap diterapkan untuk kunci file-like (`file`, `path`, `input`, `output`, `source`, `destination`).
+- **Komit:** `fix(security): F-015 manifest-driven parameter validation in service layer`
+- **Status:** Belum di-commit (working tree).
+
+### F-016: Validasi nama app pada Hub install endpoint (hub/app.py)
+- **Masalah:** Endpoint `POST /install/<app_name>` menerima `app_name` dari URL path tanpa validasi, sehingga nama dengan karakter berbahaya (mis. `..`, `/`, karakter spesial) dapat digunakan untuk path traversal atau inisialisasi wrapper yang tidak diinginkan.
+- **Perbaikan:** Tambah `_validate_hub_app_name()` yang memeriksa: nama tidak kosong, maksimal 64 karakter, hanya berisi alfanumerik, underscore, dan strip (regex `^[a-zA-Z0-9_-]+$`), dan tidak mengandung `..` atau diawali titik/garis miring. Endpoint `/install/<app_name>` memanggil validasi ini sebelum melanjutkan pemasangan wrapper.
+- **Komit:** Belum di-commit (working tree).
+- **Status:** Belum di-commit (working tree).
+
 ## Langkah Berikutnya (disarankan)
 - [Selesai] Tambah assertion test per patch untuk fitur keamanan baru (manifest validation via `test_validate_manifest_*`).
 - [Selesai] Menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking (F-012).
