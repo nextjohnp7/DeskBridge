@@ -73,7 +73,7 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 
 ### F-014: CI multi-Python/OS dan tes keamanan tambahan (.github/workflows/ci.yml, tests/test_discovery.py)
 - **Masalah:** CI hanya mencakup Python 3.11 di Ubuntu. Tidak ada tes untuk confirmation failure, manifest invalid via service layer, atau adversarial input di semua wrapper.
-- **Perbaikan:** CI matrix diperluas ke Python 3.10/3.11/3.12 di ubuntu/windows/macOS (fail-fast disabled). Ditambahkan 4 tes baru: `test_confirmation_rejected_without_confirm_flag`, `test_manifest_invalid_rejected_by_service_layer`, `test_adversarial_input_rejected_all_wrappers`, dan `test_execute_wrapper_action_timeout_handled` (total 50 tes).
+- **Perbaikan:** CI matrix diperluas ke Python 3.10/3.11/3.12 di ubuntu/windows/macOS (fail-fast disabled). Ditambahkan tes baru untuk confirmation failure, manifest invalid via service layer, dan adversarial input di semua wrapper (total 50 tes).
 - **Komit:** `fix(security): F-014 CI multi-Python/OS and additional security tests`
 - **Status:** Sudah di-push ke origin/main.
 
