@@ -134,33 +134,82 @@ def execute_wrapper_action(
     except ConfirmationError as exc:
         return {"ok": False, "error": str(exc)}
 
-    # Step 2: Parameter validation
+    # Step 2: Load manifest for arg type definitions (before parameter validation)
+    try:
+        manifest, cli_module = load_wrapper(app_name)
+    except Exception as exc:
+        return {"ok": False, "error": f"Unable to load wrapper '{app_name}': {exc}"}
+
+    action_def = manifest.get("actions", {}).get(action_name, {})
+    manifest_args = action_def.get("args", {})
+    if not isinstance(manifest_args, dict):
+        manifest_args = {}
+
+    # Step 3: Parameter validation — validate each arg against manifest type
     validated_args: dict[str, Any] = {}
     for key, value in args.items():
+        # Path traversal protection for file-like keys (always validated)
+        if key in ("file", "path", "input", "output", "source", "destination"):
+            try:
+                validated_args[key] = validate_path_safe(str(value))
+            except ValueError as exc:
+                return {"ok": False, "error": str(exc)}
+            continue
+
+        # Range-validated keys (desktop control coordinates, etc.)
         if key in ("element", "from_element", "to_element"):
             try:
                 validated_args[key] = validate_parameter(key, value, int, min_value=1)
             except ConfirmationError as exc:
                 return {"ok": False, "error": str(exc)}
-        elif key == "amount":
+            continue
+        if key == "amount":
             try:
                 validated_args[key] = validate_parameter(key, value, int, min_value=1, max_value=100)
             except ConfirmationError as exc:
                 return {"ok": False, "error": str(exc)}
-        elif key in ("x", "y"):
+            continue
+        if key in ("x", "y"):
             try:
                 validated_args[key] = validate_parameter(key, value, int, min_value=0, max_value=9999)
             except ConfirmationError as exc:
                 return {"ok": False, "error": str(exc)}
-        elif key in ("file", "path", "input", "output", "source", "destination"):
-            try:
-                validated_args[key] = validate_path_safe(str(value))
-            except ValueError as exc:
-                return {"ok": False, "error": str(exc)}
+            continue
+
+        # Manifest-driven type validation
+        arg_def = manifest_args.get(key, {})
+        if isinstance(arg_def, dict):
+            expected_type_str = arg_def.get("type", "string")
+            if expected_type_str == "integer":
+                try:
+                    validated_args[key] = validate_parameter(key, value, int)
+                except ConfirmationError as exc:
+                    return {"ok": False, "error": str(exc)}
+            elif expected_type_str in ("number", "float"):
+                try:
+                    validated_args[key] = validate_parameter(key, value, float)
+                except ConfirmationError as exc:
+                    return {"ok": False, "error": str(exc)}
+            elif expected_type_str == "boolean":
+                if not isinstance(value, bool):
+                    return {
+                        "ok": False,
+                        "error": f"Parameter '{key}' must be a boolean, got {value!r}",
+                    }
+                validated_args[key] = value
+            else:
+                # string or unknown type — must be a string
+                if not isinstance(value, str):
+                    return {
+                        "ok": False,
+                        "error": f"Parameter '{key}' must be a string, got {value!r}",
+                    }
+                validated_args[key] = value
         else:
+            # No manifest definition for this key — accept as-is
             validated_args[key] = value
 
-    # Step 3: Confirmation
+    # Step 4: Confirmation
     risk_level = _get_action_risk_level(app_name, action_name)
     confirm_flag = validated_args.pop("confirm", False) or confirm
     if not confirm_flag and requires_confirmation(risk_level):
@@ -178,11 +227,6 @@ def execute_wrapper_action(
             return {"ok": False, "error": "Cancelled by user"}
 
     # Step 4: Execution
-    try:
-        manifest, cli_module = load_wrapper(app_name)
-    except Exception as exc:
-        return {"ok": False, "error": f"Unable to load wrapper '{app_name}': {exc}"}
-
     cli_args = _build_cli_args(action_name, validated_args)
     if confirm_flag:
         cli_args.append("--confirm")

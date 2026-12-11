@@ -1,7 +1,7 @@
 # PR_DETAILS.md
 
 ## Ringkasan
-Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (50 tes, semua lulus) dan sudah di-push ke origin/main.
+Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan telah diverifikasi dengan test suite (52 tes, semua lulus) dan sudah di-push ke origin/main.
 
 ## Perbaikan Keamanan
 
@@ -54,7 +54,7 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Status:** Sudah di-push ke origin/main.
 
 ## Uji Coba
-- `pytest tests/ -q`: **50 passed** (sebelumnya 35)
+- `pytest tests/ -q`: **52 passed** (sebelumnya 35)
 - Semua 26 manifest wrapper lolos `validate_manifest()`
 - Smoke test subprocess: docker, blender, template, git bereaksi benar
 - CI YAML divalidasi sebagai YAML yang benar
@@ -88,6 +88,12 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 - **Perbaikan:** Tambah `_validate_hub_app_name()` yang memeriksa: nama tidak kosong, maksimal 64 karakter, hanya berisi alfanumerik, underscore, dan strip (regex `^[a-zA-Z0-9_-]+$`), dan tidak mengandung `..` atau diawali titik/garis miring. Endpoint `/install/<app_name>` memanggil validasi ini sebelum melanjutkan pemasangan wrapper.
 - **Komit:** Belum di-commit (working tree).
 - **Status:** Belum di-commit (working tree).
+
+### F-015: Validasi tipe parameter berdasarkan manifest dan app_name validation Hub (core/service.py, hub/app.py, tests/test_discovery.py)
+- **Masalah:** `_build_cli_args` hanya stringify nilai tanpa validasi tipe terhadap manifest. Hub `/install/<app_name>` tidak memvalidasi `app_name` dari URL path (path traversal, karakter berbahaya).
+- **Perbaikan:** `execute_wrapper_action` sekarang memuat manifest sebelum validasi parameter dan memvalidasi tipe setiap argumen terhadap definisi manifest (`integer`, `float`, `boolean`, `string`). Hub tambah `_validate_hub_app_name()` yang menolak nama dengan `..`, `~`, `/`, spasi, karakter khusus, atau lebih dari 64 karakter. Ditambahkan 2 tes baru: `test_service_parameter_type_validation_from_manifest` dan `test_hub_app_name_validation` (total 52 tes).
+- **Komit:** `fix(security): F-015 validate param types from manifest and Hub app_name`
+- **Status:** Sudah di-push ke origin/main.
 
 ## Langkah Berikutnya (disarankan)
 - [Selesai] Tambah assertion test per patch untuk fitur keamanan baru (manifest validation via `test_validate_manifest_*`).

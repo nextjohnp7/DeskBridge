@@ -759,7 +759,8 @@ def test_execute_wrapper_action_timeout_handled():
 def test_confirmation_rejected_without_confirm_flag():
     """Medium-risk action rejected without --confirm flag in non-interactive mode."""
     from core.confirm import confirm_action, ConfirmationError
-    import sys, io
+    import sys
+    import io
 
     # Mock non-interactive stdin (no TTY)
     old_stdin = sys.stdin
@@ -780,7 +781,10 @@ def test_manifest_invalid_rejected_by_service_layer():
     """Service layer rejects wrappers with invalid manifests."""
     from core.service import execute_wrapper_action
 
-    import os, json, shutil, uuid
+    import os
+    import json
+    import shutil
+    import uuid
 
     wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
     bad_name = f"_bad_manifest_{uuid.uuid4().hex[:8]}"
@@ -805,7 +809,10 @@ def test_manifest_invalid_rejected_by_service_layer():
 
 def test_adversarial_input_rejected_all_wrappers():
     """All wrappers reject path traversal and command injection in input args."""
-    import os, json, sys, io
+    import os
+    import json
+    import sys
+    import io
 
     wrappers_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wrappers")
 
@@ -836,6 +843,37 @@ def test_adversarial_input_rejected_all_wrappers():
         sys.stdin = old_stdin
 
     print("adversarial input rejected across all wrappers")
+
+
+def test_service_parameter_type_validation_from_manifest():
+    """execute_wrapper_action validates arg types against manifest definitions."""
+    from core.service import execute_wrapper_action
+
+    result = execute_wrapper_action("blender", "render_scene",
+                                     {"file_path": 12345, "output_path": "out.png"})
+    assert result["ok"] is False
+    assert "must be a string" in result.get("error", ""), (
+        f"Expected string type error, got: {result.get('error')}"
+    )
+    print("service rejects wrong param type per manifest")
+
+
+def test_hub_app_name_validation():
+    """Hub install endpoint rejects invalid app_name from URL path."""
+    from hub.app import _validate_hub_app_name
+
+    assert _validate_hub_app_name("blender") is None
+    assert _validate_hub_app_name("my-app") is None
+    assert _validate_hub_app_name("app_123") is None
+
+    assert _validate_hub_app_name("") is not None
+    assert _validate_hub_app_name("../etc") is not None
+    assert _validate_hub_app_name("~/sensitive") is not None
+    assert _validate_hub_app_name("/etc/passwd") is not None
+    assert _validate_hub_app_name("a" * 65) is not None
+    assert _validate_hub_app_name("bad name") is not None
+    assert _validate_hub_app_name("bad;rm") is not None
+    print("Hub app_name validation works")
 
 
 if __name__ == "__main__":
@@ -889,4 +927,6 @@ if __name__ == "__main__":
     test_confirmation_rejected_without_confirm_flag()
     test_manifest_invalid_rejected_by_service_layer()
     test_adversarial_input_rejected_all_wrappers()
+    test_service_parameter_type_validation_from_manifest()
+    test_hub_app_name_validation()
     print("\nAll checks passed.")

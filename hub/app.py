@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import sys
+import re
 import time
 from collections import defaultdict
 
@@ -26,6 +27,25 @@ WRAPPERS_DIR = os.path.join(BASE_DIR, "wrappers")
 _HUB_RATE_LIMIT_WINDOW = 60
 _HUB_RATE_LIMIT_MAX_CALLS = 10
 _hub_call_timestamps: dict[str, list[float]] = defaultdict(list)
+
+# Allowed pattern for wrapper/app names: alphanumeric, underscore, hyphen only.
+_HUB_APP_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9_-]+$")
+
+
+def _validate_hub_app_name(app_name: str) -> str | None:
+    """Validate app_name from URL path. Returns error message or None if valid."""
+    if not app_name:
+        return "App name is required"
+    if len(app_name) > 64:
+        return "App name too long (max 64 characters)"
+    if not _HUB_APP_NAME_PATTERN.match(app_name):
+        return (
+            "App name may only contain letters, digits, underscores, and hyphens"
+        )
+    if ".." in app_name or app_name.startswith(".") or app_name.startswith("/"):
+        return "App name contains invalid path characters"
+    return None
+
 
 # API key for install endpoint. If DESKBRIDGE_HUB_API_KEY is set, the
 # X-API-Key header is required on POST /install/<app_name>. Unset = dev mode,
@@ -88,6 +108,11 @@ def index():
 @app.route("/install/<app_name>", methods=["POST"])
 def install(app_name: str):
     """Install a new wrapper scaffold via the web hub."""
+    # Validate app_name from URL path before any processing
+    name_error = _validate_hub_app_name(app_name)
+    if name_error is not None:
+        return jsonify({"ok": False, "error": name_error}), 400
+
     auth = _require_api_key()
     if auth is not None:
         return auth
