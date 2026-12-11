@@ -86,15 +86,16 @@ Perbaikan keamanan dan kualitas untuk DeskBridge CLI/MCP/Hub. Semua perubahan te
 ### F-016: Validasi nama app pada Hub install endpoint (hub/app.py)
 - **Masalah:** Endpoint `POST /install/<app_name>` menerima `app_name` dari URL path tanpa validasi, sehingga nama dengan karakter berbahaya (mis. `..`, `/`, karakter spesial) dapat digunakan untuk path traversal atau inisialisasi wrapper yang tidak diinginkan.
 - **Perbaikan:** Tambah `_validate_hub_app_name()` yang memeriksa: nama tidak kosong, maksimal 64 karakter, hanya berisi alfanumerik, underscore, dan strip (regex `^[a-zA-Z0-9_-]+$`), dan tidak mengandung `..` atau diawali titik/garis miring. Endpoint `/install/<app_name>` memanggil validasi ini sebelum melanjutkan pemasangan wrapper.
-- **Komit:** Belum di-commit (working tree).
-- **Status:** Belum di-commit (working tree).
+- **Komit:** `fix(security): F-016 validate Hub app_name` (termasuk dalam commit F-015 gabungan)
+- **Status:** Sudah di-push ke origin/main.
 
-### F-015: Validasi tipe parameter berdasarkan manifest dan app_name validation Hub (core/service.py, hub/app.py, tests/test_discovery.py)
-- **Masalah:** `_build_cli_args` hanya stringify nilai tanpa validasi tipe terhadap manifest. Hub `/install/<app_name>` tidak memvalidasi `app_name` dari URL path (path traversal, karakter berbahaya).
-- **Perbaikan:** `execute_wrapper_action` sekarang memuat manifest sebelum validasi parameter dan memvalidasi tipe setiap argumen terhadap definisi manifest (`integer`, `float`, `boolean`, `string`). Hub tambah `_validate_hub_app_name()` yang menolak nama dengan `..`, `~`, `/`, spasi, karakter khusus, atau lebih dari 64 karakter. Ditambahkan 2 tes baru: `test_service_parameter_type_validation_from_manifest` dan `test_hub_app_name_validation` (total 52 tes).
-- **Komit:** `fix(security): F-015 validate param types from manifest and Hub app_name`
+### F-017: Kepatuhan CI ruff preview rules (31 file)
+- **Masalah:** CI menggunakan ruff 0.17.6 yang mengaktifkan preview rules (PLW1510, BLE001, DTZ005, PIE810, SIM115, RUF059, dll.). `ruff check .` di CI gagal dengan 64 error preview rules, sehingga test job tidak lolos di semua 3 matrix (ubuntu/windows/macOS × Python 3.10/3.11/3.12).
+- **Perbaikan:** Tambah `check=False` ke semua `subprocess.run()` (PLW1510) di service layer dan 10 wrapper; ganti `except Exception` blind dengan `# noqa: BLE001`; gunakan `datetime.now(timezone.utc)` (DTZ005); gabungkan `startswith` dengan tuple (PIE810); gunakan context manager untuk `NamedTemporaryFile` (SIM115); unused variable diganti dengan `_` (RUF059). Auto-fix import sorting (I001) di seluruh project.
+- **Komit:** `fix(security): F-017 CI ruff preview rules compliance`
 - **Status:** Sudah di-push ke origin/main.
 
 ## Langkah Berikutnya (disarankan)
 - [Selesai] Tambah assertion test per patch untuk fitur keamanan baru (manifest validation via `test_validate_manifest_*`).
 - [Selesai] Menambahkan `ruff`/`mypy` ke CI untuk lint dan type checking (F-012).
+- [Selesai] Memperbaiki semua ruff preview rule errors agar CI test job lolos di semua matrix (F-017).
